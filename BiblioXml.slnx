@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BiblioXml.Cli/BiblioXml.Cli.csproj" />
+    <Project Path="src/BiblioXml.Core/BiblioXml.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BiblioXml.Tests/BiblioXml.Tests.csproj" />
+  </Folder>
+</Solution>
