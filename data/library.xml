@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE library SYSTEM "library.dtd">
 <!-- Book Model for Basic XML -->
 <library xmlns="urn:biblioxml:library:1.0"
     xmlns:dc="http://purl.org/dc/elements/1.1/">
