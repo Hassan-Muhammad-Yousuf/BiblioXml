@@ -10,7 +10,8 @@ public class WellFormednessChecker
         try
         {
             using var stringReader = new StringReader(xml);
-            using var reader = XmlReader.Create(stringReader);
+            using var reader =
+                XmlReaderFactory.CreateNonValidating(stringReader);
 
             while (reader.Read())
             {
