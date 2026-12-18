@@ -3,19 +3,18 @@
 <!-- Book Model for Basic XML -->
 <library xmlns="urn:biblioxml:library:1.0"
     xmlns:dc="http://purl.org/dc/elements/1.1/">
-    <book id="b1" language="fr">
+    <book id="b1">
         <dc:title>Clean Code</dc:title>
         <dc:creator>Robert C. Martin</dc:creator>
         <year>2008</year>
         <isbn>9780132350884</isbn>
     </book>
 
-    <book id="b2" language="de">
+    <book id="b2">
         <dc:title>Post Corona</dc:title>
         <dc:creator>Scott Galloway</dc:creator>
         <year>2020</year>
         <isbn>9780593332214</isbn>
-        <cites ref="b3" />
     </book>
 
     <book id="b3">
@@ -23,7 +22,6 @@
         <dc:creator>Chris Bailey</dc:creator>
         <year>2018</year>
         <isbn>9780525522249</isbn>
-        <cites ref="b4" />
     </book>
 
     <book id="b4">
