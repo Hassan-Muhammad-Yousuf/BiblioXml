@@ -1,0 +1,2 @@
+<!-- Error: XML element names are case-sensitive -->
+<Book><title>Dune</title></book>
