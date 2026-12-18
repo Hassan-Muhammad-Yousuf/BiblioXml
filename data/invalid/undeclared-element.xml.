@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE library SYSTEM "../library.dtd">
+<!-- Book Model for Basic XML -->
+<library xmlns="urn:biblioxml:library:1.0"
+    xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <book id="b1" language="fr">
+        <dc:title>Clean Code</dc:title>
+        <dc:creator>Robert C. Martin</dc:creator>
+        <year>2008</year>
+        <isbn>9780132350884</isbn>
+        <pages>20</pages>
+    </book>
+
+    <book id="b2" language="de">
+        <dc:title>Post Corona</dc:title>
+        <dc:creator>Scott Galloway</dc:creator>
+        <year>2020</year>
+        <isbn>9780593332214</isbn>
+        <cites ref="b3" />
+    </book>
+
+    <book id="b3">
+        <dc:title>Hyperfocus</dc:title>
+        <dc:creator>Chris Bailey</dc:creator>
+        <year>2018</year>
+        <isbn>9780525522249</isbn>
+        <cites ref="b4" />
+        <pages>235</pages>
+    </book>
+
+    <book id="b4">
+        <dc:title>Pride &amp; Prejudice</dc:title>
+        <dc:creator>Jane Austen</dc:creator>
+        <year>1813</year>
+        <isbn>9780141439518</isbn>
+    </book>
+</library>
