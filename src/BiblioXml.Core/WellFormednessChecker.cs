@@ -1,4 +1,6 @@
+
 using System.Xml;
+
 namespace BiblioXml.Core;
 
 public class WellFormednessChecker
@@ -7,14 +9,14 @@ public class WellFormednessChecker
     {
         try
         {
-            using var reader = XmlReader.Create(
-                new StringReader(xml)
-            );
-            
+            using var stringReader = new StringReader(xml);
+            using var reader = XmlReader.Create(stringReader);
+
             while (reader.Read())
             {
                 // Read through entire xml doc
             }
+
             return new WellFormednessResult(
                 true,
                 null,
@@ -32,5 +34,4 @@ public class WellFormednessChecker
             );
         }
     }
-
 }

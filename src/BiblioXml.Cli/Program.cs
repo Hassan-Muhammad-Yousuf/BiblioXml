@@ -18,34 +18,24 @@ if (!File.Exists(path))
 
 string xml = File.ReadAllText(path);
 
+// Validate XML once before executing any command.
+var checker = new WellFormednessChecker();
+var result = checker.Check(xml);
+
+if (!result.IsWellFormed)
+{
+    PrintXmlError(result);
+    return 1;
+}
+
 switch (command)
 {
     case "check":
-    {
-        var checker = new WellFormednessChecker();
-        var result = checker.Check(xml);
-
-        if (result.IsWellFormed)
-        {
-            Console.WriteLine($"OK: {path} is well-formed");
-            return 0;
-        }
-
-        PrintXmlError(result);
-        return 1;
-    }
+        Console.WriteLine($"OK: {path} is well-formed");
+        return 0;
 
     case "namespaces":
     {
-        var checker = new WellFormednessChecker();
-        var result = checker.Check(xml);
-
-        if (!result.IsWellFormed)
-        {
-            PrintXmlError(result);
-            return 1;
-        }
-
         var inspector = new NamespaceInspector();
         var elements = inspector.ListElements(xml);
 
@@ -67,17 +57,8 @@ switch (command)
 
     case "titles":
     {
-        var checker = new WellFormednessChecker();
-        var result = checker.Check(xml);
-
-        if (!result.IsWellFormed)
-        {
-            PrintXmlError(result);
-            return 1;
-        }
-
-        var reader = new DublinCoreReader();
-        var titles = reader.GetTitles(xml);
+        var dublinCoreReader = new DublinCoreReader();
+        var titles = dublinCoreReader.GetTitles(xml);
 
         foreach (var title in titles)
         {

@@ -85,6 +85,10 @@ dotnet test
 - System.Xml
 - xUnit
 
+## Known Limitations
+
+- Dublin Core title extraction expects title elements to contain text rather than nested child elements. Titles containing nested markup may cause parsing to fail. Phase 4 schema validation is expected to prevent this structure.
+
 ## Project Status
 
 Phase 1: Project foundations and XML well-formedness checking.

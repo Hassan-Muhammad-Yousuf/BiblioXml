@@ -4,7 +4,7 @@ namespace BiblioXml.Core;
 
 public class DublinCoreReader
 {
-    public const string DublinCore = 
+    public const string DublinCoreNamespace =
         "http://purl.org/dc/elements/1.1/";
 
     public IReadOnlyList<string> GetTitles(string xml)
@@ -17,7 +17,7 @@ public class DublinCoreReader
         while (!reader.EOF)
         {
             if (reader.NodeType == XmlNodeType.Element
-                && reader.NamespaceURI == DublinCore
+                && reader.NamespaceURI == DublinCoreNamespace
                 && reader.LocalName == "title")
             {
                 titles.Add(reader.ReadElementContentAsString());
