@@ -1,25 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Book Model for Basic Xml-->
+<!-- Book Model for Basic XML -->
 <library>
-    <book id = "b1">
+    <book id="b1">
         <title>Clean Code</title>
-        <author>CC Person 1</author>
-        <author>CC Person 2</author>
-        <year>2005</year>
-        <isbn></isbn>
+        <author>Robert C. Martin</author>
+        <year>2008</year>
+        <isbn>9780132350884</isbn>
     </book>
-    <book id = "b2">
+
+    <book id="b2">
         <title>Post Corona</title>
-        <author>PC Person 1</author>
-        <author>PC Person 2</author>
-        <year>2018</year>
-        <isbn></isbn>
+        <author>Scott Galloway</author>
+        <year>2020</year>
+        <isbn>9780593332214</isbn>
     </book>
-    <book id = "b3">
+
+    <book id="b3">
         <title>Hyperfocus</title>
-        <author>Hf Person 1</author>
-        <author>Hf Person 2</author>
-        <year>2025</year>
-        <isbn></isbn>
+        <author>Chris Bailey</author>
+        <year>2018</year>
+        <isbn>9780525522249</isbn>
+    </book>
+
+    <book id="b4">
+        <title>Pride &amp; Prejudice</title>
+        <author>Jane Austen</author>
+        <year>1813</year>
+        <isbn>9780141439518</isbn>
     </book>
 </library>
