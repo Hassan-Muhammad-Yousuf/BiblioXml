@@ -1,0 +1,2 @@
+<!-- Error: an XML document must have exactly one root element -->
+<book><title>Dune</title></book><book><title>Emma</title></book>

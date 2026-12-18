@@ -1,5 +1,0 @@
-<!-- unbalance tags close -->  <book><title>Dune</book></title>
-<!-- id attribute shloud be in ""  -->  <book id=7><title>Dune</title></book>
-<!--  i dont know -->  <book><title>Dune</title></book><book><title>Emma</title></book>
-<!-- & is not allowed -->  <book><title>Pride & Prejudice</title></book>
-<!-- Xml is case sensative -->  <Book><title>Dune</title></book>

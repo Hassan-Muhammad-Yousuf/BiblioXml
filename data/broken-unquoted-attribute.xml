@@ -1,0 +1,2 @@
+<!-- Error: attribute values must be enclosed in quotes -->
+<book id=7><title>Dune</title></book>
