@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Book Model for Basic Xml-->
+<library>
+    <book id = "b1">
+        <title>Clean Code</title>
+        <author>CC Person 1</author>
+        <author>CC Person 2</author>
+        <year>2005</year>
+        <isbn></isbn>
+    </book>
+    <book id = "b2">
+        <title>Post Corona</title>
+        <author>PC Person 1</author>
+        <author>PC Person 2</author>
+        <year>2018</year>
+        <isbn></isbn>
+    </book>
+    <book id = "b3">
+        <title>Hyperfocus</title>
+        <author>Hf Person 1</author>
+        <author>Hf Person 2</author>
+        <year>2025</year>
+        <isbn></isbn>
+    </book>
+</library>
