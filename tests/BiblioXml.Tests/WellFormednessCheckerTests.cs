@@ -45,4 +45,22 @@ public class WellFormednessCheckerTests
         Assert.False(result.IsWellFormed);
         Assert.Equal(2, result.LineNumber);
     }
+
+    [Fact]
+    public void Check_WithInternalDtd_ReturnsWellFormed()
+    {
+        const string xml = """
+            <?xml version="1.0"?>
+            <!DOCTYPE library [ <!ELEMENT library ANY> ]>
+            <library xmlns:dc="http://purl.org/dc/elements/1.1/">
+                <dc:title>A</dc:title>
+            </library>
+            """;
+
+        var checker = new WellFormednessChecker();
+
+        var result = checker.Check(xml);
+
+        Assert.True(result.IsWellFormed);
+    }
 }

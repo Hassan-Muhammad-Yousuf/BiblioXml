@@ -84,4 +84,23 @@ public class DublinCoreReaderTests
 
         Assert.False(result.IsWellFormed);
     }
+
+    [Fact]
+    public void GetTitles_WithInternalDtd_ReturnsTitle()
+    {
+        const string xml = """
+            <?xml version="1.0"?>
+            <!DOCTYPE library [ <!ELEMENT library ANY> ]>
+            <library xmlns:dc="http://purl.org/dc/elements/1.1/">
+                <dc:title>A</dc:title>
+            </library>
+            """;
+
+        var reader = new DublinCoreReader();
+
+        var titles = reader.GetTitles(xml);
+
+        Assert.Single(titles);
+        Assert.Equal("A", titles[0]);
+    }
 }
