@@ -16,6 +16,8 @@ if (!File.Exists(path))
     return 1;
 }
 
+var validator = new DtdValidator();
+
 string xml = File.ReadAllText(path);
 
 // Validate XML once before executing any command.
@@ -66,6 +68,26 @@ switch (command)
         }
 
         return 0;
+    }
+
+    case "validate-dtd":
+    {
+        var report = validator.Validate(xml, Path.GetFullPath(path));
+
+        if (report.IsValid)
+        {
+            Console.WriteLine($"OK: {path} is valid against its DTD");
+            return 0;
+        }
+
+        foreach (var issue in report.Issues)
+        {
+            Console.WriteLine(
+                $"ERROR line {issue.LineNumber}, position {issue.LinePosition}: {issue.Message}");
+        }
+
+        Console.WriteLine($"{report.Issues.Count} problem(s) found.");
+        return 1;
     }
 
     default:
