@@ -103,4 +103,23 @@ public class DublinCoreReaderTests
         Assert.Single(titles);
         Assert.Equal("A", titles[0]);
     }
+
+    [Fact]
+    public void GetTitles_AlternativePrefixForSameNamespace_ReturnsTitle()
+    {
+        const string xml = """
+            <library xmlns="urn:biblioxml:library:1.0"
+                    xmlns:dublin="http://purl.org/dc/elements/1.1/">
+                <book>
+                    <dublin:title>Clean Code</dublin:title>
+                </book>
+            </library>
+            """;
+
+        var reader = new DublinCoreReader();
+
+        var titles = reader.GetTitles(xml);
+
+        Assert.Equal(new[] { "Clean Code" }, titles);
+    }
 }
