@@ -1,0 +1,24 @@
+<!ELEMENT library (book+)>
+
+<!ATTLIST library
+    xmlns CDATA #FIXED "urn:biblioxml:library:1.0"
+    xmlns:dc CDATA #FIXED "http://purl.org/dc/elements/1.1/"
+>
+
+<!ELEMENT book (dc:title, dc:creator+, year, isbn, cites*)>
+
+<!ATTLIST book
+    id ID #REQUIRED
+    language (en|de|fr) "en"
+>
+
+<!ELEMENT dc:title (#PCDATA)>
+<!ELEMENT dc:creator (#PCDATA)>
+<!ELEMENT year (#PCDATA)>
+<!ELEMENT isbn (#PCDATA)>
+
+<!ELEMENT cites EMPTY>
+
+<!ATTLIST 
+    cites ref IDREF #REQUIRED
+    >
