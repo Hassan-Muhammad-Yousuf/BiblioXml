@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+            xmlns:dc="http://purl.org/dc/elements/1.1/"
+            targetNamespace="http://purl.org/dc/elements/1.1/"
+            elementFormDefault="qualified">
+
+    <xs:simpleType name="NonEmptyText">
+        <xs:restriction base="xs:token">
+            <xs:minLength value="1"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:element name="title" type="dc:NonEmptyText"/>
+    <xs:element name="creator" type="dc:NonEmptyText"/>
+
+</xs:schema>
