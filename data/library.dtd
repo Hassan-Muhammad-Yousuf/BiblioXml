@@ -3,6 +3,8 @@
 <!ATTLIST library
     xmlns CDATA #FIXED "urn:biblioxml:library:1.0"
     xmlns:dc CDATA #FIXED "http://purl.org/dc/elements/1.1/"
+    xmlns:xsi CDATA #FIXED "http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation CDATA #IMPLIED
 >
 
 <!ELEMENT book (dc:title, dc:creator+, year, isbn, cites*)>
