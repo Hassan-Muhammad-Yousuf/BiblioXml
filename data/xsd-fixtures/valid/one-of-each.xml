@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library xmlns="urn:biblioxml:library:1.0"
+        xmlns:dc="http://purl.org/dc/elements/1.1/">
+
+    <book id="b1">
+        <dc:title>XML Fundamentals</dc:title>
+        <dc:creator>John Smith</dc:creator>
+        <year>2020</year>
+        <isbn>9781234567890</isbn>
+    </book>
+
+    <article id="a1">
+        <dc:title>Advanced XML Schema Design</dc:title>
+        <dc:creator>Jane Smith</dc:creator>
+        <year>2024</year>
+        <journal>Journal of XML Research</journal>
+        <doi>10.1234/xml.2024.001</doi>
+        <cites ref="b1"/>
+    </article>
+
+    <thesis id="t1">
+        <dc:title>XML Validation Techniques</dc:title>
+        <dc:creator>Robert Brown</dc:creator>
+        <year>2023</year>
+        <university>Example University</university>
+        <degree>master</degree>
+        <cites ref="b1"/>
+        <cites ref="a1"/>
+    </thesis>
+
+</library>
