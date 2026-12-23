@@ -54,8 +54,8 @@ public class DublinCoreReaderTests
 
         const string xml = """
             <library xmlns="urn:biblioxml:library:1.0"
-                     xmlns:dc="http://purl.org/dc/elements/1.1/"
-                     xmlns:p="urn:person">
+                    xmlns:dc="http://purl.org/dc/elements/1.1/"
+                    xmlns:p="urn:person">
 
                 <dc:title>Clean Code</dc:title>
                 <title>Not Dublin Core</title>
@@ -121,5 +121,18 @@ public class DublinCoreReaderTests
         var titles = reader.GetTitles(xml);
 
         Assert.Equal(new[] { "Clean Code" }, titles);
+    }
+
+    [Fact]
+    public void GetTitles_OneOfEachPublication_ReturnsThreeTitles()
+    {
+        string xml = TestFiles.Read(
+            "data/xsd-fixtures/valid/one-of-each.xml");
+
+        var reader = new DublinCoreReader();
+
+        var titles = reader.GetTitles(xml);
+
+        Assert.Equal(3, titles.Count);
     }
 }
