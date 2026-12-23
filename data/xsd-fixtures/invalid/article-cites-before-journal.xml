@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library xmlns="urn:biblioxml:library:1.0"
+        xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <book id="b1">
+        <dc:title>XML Fundamentals</dc:title>
+        <dc:creator>John Smith</dc:creator>
+        <year>2020</year>
+        <isbn>9781234567897</isbn>
+    </book>
+
+    <article id="a1">
+        <dc:title>XML Schema Design</dc:title>
+        <dc:creator>Jane Smith</dc:creator>
+        <year>2024</year>
+        <cites ref="b1"/>
+        <journal>Journal of XML Research</journal>
+    </article>
+</library>

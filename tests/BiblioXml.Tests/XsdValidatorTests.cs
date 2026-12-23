@@ -17,7 +17,7 @@ public class XsdValidatorTests
         string xml = File.ReadAllText(path);
 
         var dtdReport = new DtdValidator().Validate(xml, path);
-        var xsdReport = new XsdValidator().Validate(xml, LoadSchemas());
+        var xsdReport = new XsdValidator().Validate(xml, TestFiles.LibrarySchemas());
 
         Assert.True(dtdReport.IsValid);
         Assert.False(xsdReport.IsValid);
@@ -43,7 +43,7 @@ public class XsdValidatorTests
         var validator = new XsdValidator();
         string xml = BuildDocument(books);
 
-        var report = validator.Validate(xml, LoadSchemas());
+        var report = validator.Validate(xml, TestFiles.LibrarySchemas());
 
         Assert.False(report.IsValid);
         Assert.NotEmpty(report.Issues);
@@ -51,16 +51,6 @@ public class XsdValidatorTests
             Assert.True(issue.LineNumber > 0));
     }
     
-    private static string ReadFile(string relativePath) =>
-        File.ReadAllText(Path.Combine(
-            AppContext.BaseDirectory, relativePath));
-
-    private static string[] LoadSchemas() =>
-    [
-        ReadFile("schemas/library.xsd"),
-        ReadFile("schemas/dc.xsd")
-    ];
-
     private static string BuildDocument(string books) => $"""
         <?xml version="1.0" encoding="UTF-8"?>
         <library xmlns="urn:biblioxml:library:1.0"
@@ -73,9 +63,9 @@ public class XsdValidatorTests
     public void Validate_ShippedLibraryFile_IsValid()
     {
         var validator = new XsdValidator();
-        string xml = ReadFile("data/library.xml");
+        string xml = TestFiles.Read("data/library.xml");
 
-        var report = validator.Validate(xml, LoadSchemas());
+        var report = validator.Validate(xml, TestFiles.LibrarySchemas());
 
         Assert.True(report.IsValid,
             string.Join(Environment.NewLine,
@@ -95,7 +85,7 @@ public class XsdValidatorTests
             </book>
             """);
 
-        var report = new XsdValidator().Validate(xml, LoadSchemas());
+        var report = new XsdValidator().Validate(xml, TestFiles.LibrarySchemas());
 
         Assert.True(report.IsValid,
             string.Join(Environment.NewLine,
@@ -117,7 +107,7 @@ public class XsdValidatorTests
             </library>
             """;
 
-        var report = new XsdValidator().Validate(xml, LoadSchemas());
+        var report = new XsdValidator().Validate(xml, TestFiles.LibrarySchemas());
 
         Assert.False(report.IsValid);
         Assert.NotEmpty(report.Issues);
@@ -132,7 +122,7 @@ public class XsdValidatorTests
             </library>
             """;
 
-        var report = new XsdValidator().Validate(xml, LoadSchemas());
+        var report = new XsdValidator().Validate(xml, TestFiles.LibrarySchemas());
 
         Assert.False(report.IsValid);
         Assert.NotEmpty(report.Issues);
@@ -143,8 +133,8 @@ public class XsdValidatorTests
     [Fact]
     public void Validate_MissingImportedSchema_ThrowsXmlSchemaException()
     {
-        string xml = ReadFile("data/library.xml");
-        string librarySchema = ReadFile("schemas/library.xsd");
+        string xml = TestFiles.Read("data/library.xml");
+        string librarySchema = TestFiles.Read("schemas/library.xsd");
 
         var exception = Assert.Throws<XmlSchemaException>(() =>
             new XsdValidator().Validate(xml, [librarySchema]));
