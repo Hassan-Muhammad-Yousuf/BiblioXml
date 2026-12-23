@@ -3,6 +3,15 @@ using System.Xml.Schema;
 
 namespace BiblioXml.Core;
 
+        /// <summary>
+        /// Validates an XML document against the supplied XML schemas.
+        /// </summary>
+        /// <param name="xml">The XML document to validate.</param>
+        /// <param name="schemaTexts">The schema definitions supplied as strings.</param>
+        /// <returns>A report containing any validation issues.</returns>
+        /// <exception cref="XmlSchemaException">
+        /// Thrown when one or more supplied schemas are invalid.
+        /// </exception>
 public class XsdValidator
 {
     public ValidationReport Validate(string xml, IEnumerable<string> schemaTexts)
@@ -36,15 +45,7 @@ public class XsdValidator
                 e.Exception.LineNumber,
                 e.Exception.LinePosition));
         };
-        /// <summary>
-        /// Validates an XML document against the supplied XML schemas.
-        /// </summary>
-        /// <param name="xml">The XML document to validate.</param>
-        /// <param name="schemaTexts">The schema definitions supplied as strings.</param>
-        /// <returns>A report containing any validation issues.</returns>
-        /// <exception cref="XmlSchemaException">
-        /// Thrown when one or more supplied schemas are invalid.
-        /// </exception>
+        
         try
         {
             using var xmlStringReader = new StringReader(xml);
