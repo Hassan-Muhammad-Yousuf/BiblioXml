@@ -81,6 +81,7 @@ The schemas are stored in `schemas/`:
 - `dc.xsd` defines Dublin Core title and creator elements.
 
 The library schema imports the Dublin Core schema and validates namespace-qualified elements, data types, value restrictions, and identifiers.
+Citation links in the sample library are illustrative and demonstrate IDREF validation.
 
 ## CLI Usage
 
