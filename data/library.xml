@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE library SYSTEM "library.dtd">
-<!-- Book Model for Basic XML -->
+<!-- Library publication collection -->
 <library xmlns="urn:biblioxml:library:1.0"
         xmlns:dc="http://purl.org/dc/elements/1.1/"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -35,4 +34,22 @@
         <year>1813</year>
         <isbn>9780141439518</isbn>
     </book>
+
+    <article id="a1">
+        <dc:title>A Relational Model of Data for Large Shared Data Banks</dc:title>
+        <dc:creator>E. F. Codd</dc:creator>
+        <year>1970</year>
+        <journal>Communications of the ACM</journal>
+        <doi>10.1145/362384.362685</doi>
+        <cites ref="b1" />
+    </article>
+
+    <thesis id="t1">
+        <dc:title>A Symbolic Analysis of Relay and Switching Circuits</dc:title>
+        <dc:creator>Claude E. Shannon</dc:creator>
+        <year>1937</year>
+        <university>Massachusetts Institute of Technology</university>
+        <degree>master</degree>
+        <cites ref="b1" />
+    </thesis>
 </library>

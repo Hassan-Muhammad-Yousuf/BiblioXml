@@ -8,25 +8,13 @@ BiblioXml is a .NET 10 application for checking XML well-formedness, inspecting 
 BiblioXml/
 ├── data/
 │   ├── invalid/
-│   │   ├── bad-language.xml
-│   │   ├── dangling-reference.xml
-│   │   ├── duplicate-id.xml
-│   │   ├── missing-id.xml
-│   │   ├── other-prefix.xml
-│   │   ├── undeclared-element.xml
-│   │   └── wrong-order.xml
 │   ├── invalid-xsd/
-│   │   ├── empty-title.xml
-│   │   ├── isbn-bad-format.xml
-│   │   ├── year-not-a-year.xml
-│   │   └── year-out-of-range.xml
+│   ├── xsd-fixtures/
+│   │   ├── valid/
+│   │   └── invalid/
 │   ├── library.dtd
 │   ├── library.xml
-│   ├── broken-case-mismatch.xml
-│   ├── broken-mismatched-tags.xml
-│   ├── broken-multiple-roots.xml
-│   ├── broken-unescaped-ampersand.xml
-│   └── broken-unquoted-attribute.xml
+│   └── broken-*.xml
 ├── schemas/
 │   ├── dc.xsd
 │   └── library.xsd
@@ -49,14 +37,15 @@ BiblioXml/
 - Validates XML documents against XML Schema definitions (XSD).
 - Checks DTD constraints such as element content models, required attributes, enumerated attribute values, unique IDs, and ID references.
 - Checks XSD constraints such as namespaces, element types, value restrictions, patterns, and ID references.
+- Supports abstract complex types, type extension, and type restriction in XSD.
 - Provides separate well-formedness checking and grammar validation.
 - Includes valid and invalid XML fixtures for testing.
 
-### XML Namespaces
+## XML Namespaces
 
 XML namespaces distinguish elements by their namespace URI and local name, rather than by their prefixes. Different prefixes can identify the same namespace.
 
-### Document Type Definitions (DTD)
+## Document Type Definitions (DTD)
 
 BiblioXml supports DTD validation using `System.Xml`.
 
@@ -69,9 +58,17 @@ The library DTD defines:
 - Unique identifiers using `ID`.
 - References to identifiers using `IDREF`.
 
-The DTD is stored in `data/library.dtd` and referenced by `data/library.xml`.
+The DTD is stored in `data/library.dtd`.
 
-### XML Schema (XSD)
+### DTD Freeze Decision
+
+The DTD is intentionally frozen at the original book-only publication model.
+
+The live `data/library.xml` no longer contains a DOCTYPE declaration because it now includes books, articles, and theses. The existing DTD cannot describe the new publication types.
+
+The DTD remains unchanged and is retained for validating the original book-only XML fixtures. New publication types are validated using XSD instead.
+
+## XML Schema (XSD)
 
 BiblioXml supports XSD validation using `System.Xml.Schema`.
 
@@ -80,8 +77,69 @@ The schemas are stored in `schemas/`:
 - `library.xsd` defines the library document structure and constraints.
 - `dc.xsd` defines Dublin Core title and creator elements.
 
-The library schema imports the Dublin Core schema and validates namespace-qualified elements, data types, value restrictions, and identifiers.
-Citation links in the sample library are illustrative and demonstrate IDREF validation.
+The library schema validates namespace-qualified elements, data types, value restrictions, patterns, and identifiers.
+
+### Publication Type Hierarchy
+
+The library schema uses an abstract `PublicationType` as the base for publication models.
+
+The hierarchy is:
+
+```text
+PublicationType (abstract)
+├── BookType
+├── ArticleType
+└── SingleAuthorPublicationType (abstract, restriction)
+    └── ThesisType
+```
+
+The publication types have the following characteristics:
+
+**PublicationType**
+- Abstract base type.
+- Defines the common title, creator, and year elements.
+- Requires a unique publication ID.
+- Provides an optional language attribute with a default value of `en`.
+
+**BookType**
+- Extends `PublicationType`.
+- Requires an ISBN.
+- Supports zero or more citation links.
+
+**ArticleType**
+- Extends `PublicationType`.
+- Requires a journal.
+- Supports an optional DOI.
+- Supports zero or more citation links.
+
+**SingleAuthorPublicationType**
+- Abstract restricted type derived from `PublicationType`.
+- Restricts the creator element to exactly one occurrence.
+
+**ThesisType**
+- Extends `SingleAuthorPublicationType`.
+- Requires a university and degree.
+- Supports zero or more citation links.
+
+The degree is restricted to the following values:
+
+- `bachelor`
+- `master`
+- `doctorate`
+
+The DOI is checked against a simplified pattern. ISBN validation checks the 13-digit format but does not calculate the ISBN check digit.
+
+### Live Library Data
+
+The live `data/library.xml` demonstrates all three publication types:
+
+- Books.
+- A scholarly article with a DOI.
+- A master's thesis by Claude E. Shannon.
+
+The document uses XSD validation and no longer references the frozen DTD.
+
+Citation links in the sample library are illustrative and demonstrate IDREF validation, including references between different publication types.
 
 ## CLI Usage
 
@@ -113,6 +171,8 @@ Extracts elements named `title` in the Dublin Core namespace:
 
 Elements are identified by namespace URI and local name, not by prefix.
 
+Title extraction works across books, articles, and theses because all three publication types use Dublin Core title elements.
+
 ### 4. Validate XML against a DTD
 
 ```bash
@@ -120,6 +180,8 @@ dotnet run --project src/BiblioXml.Cli -- validate-dtd data/library.xml
 ```
 
 Validates the XML document against its referenced DTD and reports validation errors with line and position information.
+
+The live `data/library.xml` does not contain a DOCTYPE declaration, so this command reports `No DTD found`. The DTD remains available for the original book-only fixtures.
 
 ### 5. Validate XML against XSD
 
@@ -169,8 +231,10 @@ dotnet test
 
 - Dublin Core title extraction expects title elements to contain text rather than nested child elements.
 - DTD validation is not namespace-aware. DTD element declarations match literal qualified names, so changing an element prefix can cause validation to fail even when the namespace URI remains the same.
+- The DTD describes only the original book-only model and is intentionally frozen.
 - XSD validation supports XSD 1.0 only.
 - ISBN validation checks the 13-digit format but does not calculate or verify the ISBN check digit.
+- DOI validation uses a simplified pattern and does not verify DOI registration or resolution.
 - Application-specific cross-field and business rules are not implemented in the XSD schemas. These checks belong in the application layer.
 
 ## Project Status
@@ -182,3 +246,5 @@ dotnet test
 **Phase 3:** DTD validation, including element structure, attributes, IDs, and ID references.
 
 **Phase 4:** XML Schema (XSD) validation, schema imports, data type restrictions, and automated validation tests.
+
+**Phase 5:** XSD type inheritance and publication hierarchy, including abstract publication types, book, article, and thesis models, single-author restrictions, and expanded validation fixtures.
