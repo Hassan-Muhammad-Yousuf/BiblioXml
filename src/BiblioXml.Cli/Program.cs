@@ -23,8 +23,6 @@ if (!File.Exists(path))
     return 1;
 }
 
-var validator = new DtdValidator();
-
 string xml = File.ReadAllText(path);
 
 // Validate XML once before executing any command.
@@ -76,9 +74,11 @@ switch (command)
 
         return 0;
     }
+    
     case "validate-dtd":
     {
-        var report = validator.Validate(xml, Path.GetFullPath(path));
+        var dtdValidator = new DtdValidator();
+        var report = dtdValidator.Validate(xml, path);
         return PrintReport(path, "DTD", report);
     }
 
