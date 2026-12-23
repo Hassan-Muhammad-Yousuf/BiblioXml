@@ -4,9 +4,7 @@ namespace BiblioXml.Core;
 
 public class DublinCoreReader
 {
-    public const string DublinCoreNamespace =
-        "http://purl.org/dc/elements/1.1/";
-
+    public const string DublinCoreNamespace = Namespaces.DublinCore;
     public IReadOnlyList<string> GetTitles(string xml)
     {
         var titles = new List<string>();
