@@ -8,6 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="..\..\schemas\*.xsd" LinkBase="schemas" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\**\*.xml" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\data\*.dtd" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
