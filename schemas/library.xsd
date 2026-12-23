@@ -34,34 +34,54 @@
                         type="xs:IDREF"
                         use="required"/>
     </xs:complexType>
-    
-    <xs:complexType name="BookType">
+
+    <xs:simpleType name="NonEmptyTextType">
+        <xs:restriction base="xs:token">
+            <xs:minLength value="1"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="DoiType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="10\.\d{4,9}/\S+"></xs:pattern>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:group name="Citations">
         <xs:sequence>
-            <xs:element ref="dc:title"/>
-            <xs:element ref="dc:creator" minOccurs="1" maxOccurs="unbounded"/>
-            <xs:element name="year" type="YearType"/>
-            <xs:element name="isbn" type="IsbnType"/>
             <xs:element name="cites" type="CitationType" minOccurs="0" maxOccurs="unbounded"/>
         </xs:sequence>
+    </xs:group>
 
-        <xs:attribute name="id"
-                        type="xs:ID"
-                        use="required"/>
-        
-        <xs:attribute name="language"
-                        type="LanguageType"
-                        default="en"/>
+    <xs:complexType name="PublicationType">
+        <xs:sequence>
+            <xs:element ref="dc:title"/>
+            <xs:element ref="dc:creator" maxOccurs="unbounded"/>
+            <xs:element name="year" type="YearType"/>
+        </xs:sequence>
+
+        <xs:attribute name="id" type="xs:ID" use="required"/>
+        <xs:attribute name="language" type="LanguageType" default="en"/>
+    </xs:complexType>
+    
+    <xs:complexType name="BookType">
+        <xs:complexContent>
+            <xs:extension base="PublicationType">
+                <xs:sequence>
+                    <xs:element name="isbn" type="IsbnType"/>
+                    <xs:group ref="Citations"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
     </xs:complexType>
 
     <xs:element name="library">
         <xs:complexType>
-            <xs:sequence>
-                <xs:element name="book"
-                            type="BookType"
-                            minOccurs="1"
-                            maxOccurs="unbounded"
-                            />
-            </xs:sequence>
+            <xs:choice maxOccurs="unbounded">
+                <xs:element name="book" type="BookType"/>
+
+            </xs:choice>
         </xs:complexType>
     </xs:element>
+
 </xs:schema>
