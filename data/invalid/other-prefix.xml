@@ -2,7 +2,7 @@
 <!DOCTYPE library SYSTEM "../library.dtd">
 <!-- Book Model for Basic XML -->
 <library xmlns="urn:biblioxml:library:1.0"
-    xmlns:dublin="http://purl.org/dublin/elements/1.1/">
+    xmlns:dublin="http://purl.org/dc/elements/1.1/">
     <book id="b1" language="fr">
         <dublin:title>Clean Code</dublin:title>
         <dublin:creator>Robert C. Martin</dublin:creator>
