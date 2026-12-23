@@ -47,6 +47,14 @@
         </xs:restriction>
     </xs:simpleType>
 
+    <xs:simpleType name="DegreeType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="bachelor"/>
+            <xs:enumeration value="master"/>
+            <xs:enumeration value="doctorate"/>
+        </xs:restriction>
+    </xs:simpleType>
+
     <xs:group name="Citations">
         <xs:sequence>
             <xs:element name="cites" type="CitationType" minOccurs="0" maxOccurs="unbounded"/>
@@ -63,6 +71,21 @@
         <xs:attribute name="id" type="xs:ID" use="required"/>
         <xs:attribute name="language" type="LanguageType" default="en"/>
     </xs:complexType>
+
+    <xs:complexType name="SingleAuthorPublicationType" abstract="true">
+        <xs:complexContent>
+            <xs:restriction base="PublicationType">
+                <xs:sequence>
+                    <xs:element ref="dc:title"/>
+                    <xs:element ref="dc:creator"/>
+                    <xs:element name="year" type="YearType"/>
+                </xs:sequence>
+
+                <xs:attribute name="id" type="xs:ID" use="required"/>
+                <xs:attribute name="language" type="LanguageType" default="en"/>
+            </xs:restriction>
+        </xs:complexContent>
+    </xs:complexType>
     
     <xs:complexType name="BookType">
         <xs:complexContent>
@@ -75,11 +98,36 @@
         </xs:complexContent>
     </xs:complexType>
 
+    <xs:complexType name="ArticleType">
+        <xs:complexContent>
+            <xs:extension base="PublicationType">
+                <xs:sequence>
+                    <xs:element name="journal" type="NonEmptyTextType"/>
+                    <xs:element name="doi" type="DoiType" minOccurs="0"/>
+                    <xs:group ref="Citations"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="ThesisType">
+        <xs:complexContent>
+            <xs:extension base="SingleAuthorPublicationType">
+                <xs:sequence>
+                    <xs:element name="university" type="NonEmptyTextType"/>
+                    <xs:element name="degree" type="DegreeType"/>
+                    <xs:group ref="Citations"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
     <xs:element name="library">
         <xs:complexType>
             <xs:choice maxOccurs="unbounded">
                 <xs:element name="book" type="BookType"/>
-
+                <xs:element name="article" type="ArticleType"/>
+                <xs:element name="thesis" type="ThesisType"/>
             </xs:choice>
         </xs:complexType>
     </xs:element>

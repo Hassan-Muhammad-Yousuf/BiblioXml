@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library xmlns="urn:biblioxml:library:1.0"
+        xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <thesis id="t1">
+    <dc:title>A Symbolic Analysis of Relay and Switching Circuits</dc:title>
+    <dc:creator>Claude E. Shannon</dc:creator>
+    <year>1937</year>
+    <university>Massachusetts Institute of Technology</university>
+    <degree>master</degree>
+  </thesis>
+</library>
