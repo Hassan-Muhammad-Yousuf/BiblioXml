@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<references xmlns="urn:biblioxml:lab:1.0"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <reference xsi:type="WebReferenceType">
+        <title>XML Schema Fundamentals</title>
+    </reference>
+</references>

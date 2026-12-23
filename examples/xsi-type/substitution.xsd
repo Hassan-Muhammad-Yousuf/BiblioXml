@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+            xmlns="urn:biblioxml:lab:1.0"
+            targetNamespace="urn:biblioxml:lab:1.0"
+            elementFormDefault="qualified">
+
+    <xs:complexType name="ReferenceType">
+        <xs:sequence>
+        <xs:element name="title" type="xs:string"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="WebReferenceType">
+        <xs:complexContent>
+        <xs:extension base="ReferenceType">
+            <xs:sequence>
+            <xs:element name="url" type="xs:anyURI"/>
+            </xs:sequence>
+        </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="UnrelatedType">
+        <xs:sequence>
+        <xs:element name="title" type="xs:string"/>
+        <xs:element name="url" type="xs:anyURI"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="reference" type="ReferenceType"/>
+
+    <xs:element name="references">
+        <xs:complexType>
+        <xs:sequence>
+            <xs:element ref="reference" maxOccurs="unbounded"/>
+        </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>
