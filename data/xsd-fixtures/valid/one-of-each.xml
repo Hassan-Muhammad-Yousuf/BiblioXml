@@ -6,13 +6,13 @@
         <dc:title>XML Fundamentals</dc:title>
         <dc:creator>John Smith</dc:creator>
         <year>2020</year>
-        <isbn>9781234567890</isbn>
+        <isbn>9781234567897</isbn>
     </book>
 
     <article id="a1">
         <dc:title>Advanced XML Schema Design</dc:title>
         <dc:creator>Jane Smith</dc:creator>
-        <year>2024</year>
+        <year>2022</year>
         <journal>Journal of XML Research</journal>
         <doi>10.1234/xml.2024.001</doi>
         <cites ref="b1"/>

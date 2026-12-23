@@ -10,7 +10,7 @@
         <dc:creator>Robert C. Martin</dc:creator>
         <year>2008</year>
         <isbn>9780132350884</isbn>
-        <cites ref="b2" />
+        <cites ref="a1" />
     </book>
 
     <book id="b2">
@@ -18,7 +18,7 @@
         <dc:creator>Scott Galloway</dc:creator>
         <year>2020</year>
         <isbn>9780593332214</isbn>
-        <cites ref="b1" />
+        <cites ref="b3" />
     </book>
 
     <book id="b3">
@@ -41,7 +41,6 @@
         <year>1970</year>
         <journal>Communications of the ACM</journal>
         <doi>10.1145/362384.362685</doi>
-        <cites ref="b1" />
     </article>
 
     <thesis id="t1">
@@ -50,6 +49,5 @@
         <year>1937</year>
         <university>Massachusetts Institute of Technology</university>
         <degree>master</degree>
-        <cites ref="b1" />
     </thesis>
 </library>
