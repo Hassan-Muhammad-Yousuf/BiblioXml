@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+            xmlns="urn:biblioxml:library:1.0"
+            xmlns:dc="http://purl.org/dc/elements/1.1/"
+            targetNamespace="urn:biblioxml:library:1.0"
+            elementFormDefault="qualified">
+        
+    <xs:import namespace="http://purl.org/dc/elements/1.1/"
+                schemaLocation="dc.xsd"/>
+    
+    <xs:simpleType name="IsbnType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="\d{13}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="YearType">
+        <xs:restriction base="xs:gYear">
+            <xs:minInclusive value="1450"/>
+            <xs:maxInclusive value="2100"/>
+        </xs:restriction>
+    </xs:simpleType>
+    
+    <xs:simpleType name="LanguageType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="en"/>
+            <xs:enumeration value="de"/>
+            <xs:enumeration value="fr"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="CitationType">
+        <xs:attribute name="ref"
+                        type="xs:IDREF"
+                        use="required"/>
+    </xs:complexType>
+    
+    <xs:complexType name="BookType">
+        <xs:sequence>
+            <xs:element ref="dc:title"/>
+            <xs:element ref="dc:creator" minOccurs="1" maxOccurs="unbounded"/>
+            <xs:element name="year" type="YearType"/>
+            <xs:element name="isbn" type="IsbnType"/>
+            <xs:element name="cites" type="CitationType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+
+        <xs:attribute name="id"
+                        type="xs:ID"
+                        use="required"/>
+        
+        <xs:attribute name="language"
+                        type="LanguageType"
+                        default="en"/>
+    </xs:complexType>
+
+    <xs:element name="library">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="book"
+                            type="BookType"
+                            minOccurs="1"
+                            maxOccurs="unbounded"
+                            />
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

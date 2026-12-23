@@ -2,12 +2,16 @@
 <!DOCTYPE library SYSTEM "library.dtd">
 <!-- Book Model for Basic XML -->
 <library xmlns="urn:biblioxml:library:1.0"
-    xmlns:dc="http://purl.org/dc/elements/1.1/">
+        xmlns:dc="http://purl.org/dc/elements/1.1/"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="urn:biblioxml:library:1.0 ../schemas/library.xsd
+                            http://purl.org/dc/elements/1.1/ ../schemas/dc.xsd">
     <book id="b1">
         <dc:title>Clean Code</dc:title>
         <dc:creator>Robert C. Martin</dc:creator>
         <year>2008</year>
         <isbn>9780132350884</isbn>
+        <cites ref="b2" />
     </book>
 
     <book id="b2">
@@ -15,6 +19,7 @@
         <dc:creator>Scott Galloway</dc:creator>
         <year>2020</year>
         <isbn>9780593332214</isbn>
+        <cites ref="b1" />
     </book>
 
     <book id="b3">

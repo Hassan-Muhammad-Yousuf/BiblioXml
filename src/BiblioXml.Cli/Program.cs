@@ -1,7 +1,8 @@
-﻿
+﻿using System.Xml;
+using System.Xml.Schema;
 using BiblioXml.Core;
 
-if (args.Length != 2)
+if (args.Length < 2)
 {
     PrintUsage();
     return 1;
@@ -10,13 +11,17 @@ if (args.Length != 2)
 string command = args[0];
 string path = args[1];
 
+if (command == "validate-xsd" && args.Length < 3)
+{
+    PrintUsage();
+    return 1;
+}
+
 if (!File.Exists(path))
 {
     Console.WriteLine($"File not found: {path}");
     return 1;
 }
-
-var validator = new DtdValidator();
 
 string xml = File.ReadAllText(path);
 
@@ -69,25 +74,46 @@ switch (command)
 
         return 0;
     }
-
+    
     case "validate-dtd":
     {
-        var report = validator.Validate(xml, Path.GetFullPath(path));
+        var dtdValidator = new DtdValidator();
+        var report = dtdValidator.Validate(xml, path);
+        return PrintReport(path, "DTD", report);
+    }
 
-        if (report.IsValid)
+    case "validate-xsd":
+    {
+        var schemaTexts = new List<string>();
+
+        foreach (string schemaPath in args[2..])
         {
-            Console.WriteLine($"OK: {path} is valid against its DTD");
-            return 0;
+            if (!File.Exists(schemaPath))
+            {
+                Console.WriteLine($"Schema file not found: {schemaPath}");
+                return 1;
+            }
+
+            schemaTexts.Add(File.ReadAllText(schemaPath));
         }
 
-        foreach (var issue in report.Issues)
+        try
         {
-            Console.WriteLine(
-                $"ERROR line {issue.LineNumber}, position {issue.LinePosition}: {issue.Message}");
-        }
+            var xsdValidator = new XsdValidator();
+            var report = xsdValidator.Validate(xml, schemaTexts);
 
-        Console.WriteLine($"{report.Issues.Count} problem(s) found.");
-        return 1;
+            return PrintReport(path, "XSD", report);
+        }
+        catch (XmlSchemaException ex)
+        {
+            Console.WriteLine($"Schema problem: {ex.Message}");
+            return 2;
+        }
+        catch (XmlException ex)
+        {
+            Console.WriteLine($"Schema problem: {ex.Message}");
+            return 2;
+        }
     }
 
     default:
@@ -101,9 +127,29 @@ static void PrintXmlError(WellFormednessResult result)
         $"ERROR line {result.LineNumber}, " +
         $"position {result.LinePosition}: {result.ErrorMessage}");
 }
+static int PrintReport(
+    string path,
+    string grammar,
+    ValidationReport report)
+{
+    if (report.IsValid)
+    {
+        Console.WriteLine($"OK: {path} is valid against its {grammar}");
+        return 0;
+    }
 
+    foreach (var issue in report.Issues)
+    {
+        Console.WriteLine(
+            $"ERROR line {issue.LineNumber}, position {issue.LinePosition}: {issue.Message}");
+    }
+
+    Console.WriteLine($"{report.Issues.Count} problem(s) found.");
+    return 1;
+}
 static void PrintUsage()
 {
-    Console.WriteLine(
-        "Usage: BiblioXml <check|namespaces|titles> <file-path>");
+    Console.WriteLine("Usage:");
+    Console.WriteLine("  BiblioXml <check|namespaces|titles|validate-dtd> <file-path>");
+    Console.WriteLine("  BiblioXml validate-xsd <document> <schema> [<schema> ...]");
 }
