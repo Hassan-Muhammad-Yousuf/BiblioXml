@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library xmlns="urn:biblioxml:library:1.0"
+        xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <article id="a1">
+        <dc:title>XML Schema Design</dc:title>
+        <dc:creator>Jane Smith</dc:creator>
+        <year>2024</year>
+        <journal>Journal of XML Research</journal>
+    </article>
+</library>
