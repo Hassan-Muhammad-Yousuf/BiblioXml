@@ -74,6 +74,31 @@ switch (command)
 
         return 0;
     }
+
+        case "stats":
+    {
+        var handler = new StatisticsHandler();
+        var parser = new SaxStyleParser();
+
+        parser.Parse(xml, handler);
+
+        var stats = handler.Result;
+
+        Console.WriteLine($"Publications: {stats.Publications}");
+        Console.WriteLine($"  Books: {stats.Books}");
+        Console.WriteLine($"  Articles: {stats.Articles}");
+        Console.WriteLine($"  Theses: {stats.Theses}");
+        Console.WriteLine($"Citations: {stats.Citations}");
+        Console.WriteLine($"Distinct creators: {stats.DistinctCreators}");
+
+        string earliest = stats.EarliestYear?.ToString() ?? "N/A";
+        string latest = stats.LatestYear?.ToString() ?? "N/A";
+
+        Console.WriteLine($"Earliest year: {earliest}");
+        Console.WriteLine($"Latest year: {latest}");
+
+        return 0;
+    }
     
     case "validate-dtd":
     {
@@ -150,6 +175,6 @@ static int PrintReport(
 static void PrintUsage()
 {
     Console.WriteLine("Usage:");
-    Console.WriteLine("  BiblioXml <check|namespaces|titles|validate-dtd> <file-path>");
+    Console.WriteLine("  BiblioXml <check|namespaces|titles|stats|validate-dtd> <file-path>");
     Console.WriteLine("  BiblioXml validate-xsd <document> <schema> [<schema> ...]");
 }
