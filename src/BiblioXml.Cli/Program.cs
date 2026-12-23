@@ -141,6 +141,112 @@ switch (command)
         }
     }
 
+
+    case "add-book":
+    {
+        Dictionary<string, List<string>> options;
+
+        try
+        {
+            options = ParseOptions(args, 2);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine(ex.Message);
+            return 1;
+        }
+
+        string? id = GetSingle(options, "id");
+        string? title = GetSingle(options, "title");
+        string? isbn = GetSingle(options, "isbn");
+        string? yearText = GetSingle(options, "year");
+        string? language = GetSingle(options, "language");
+
+        List<string>? authors = options.GetValueOrDefault("author");
+
+        if (string.IsNullOrWhiteSpace(id)
+            || string.IsNullOrWhiteSpace(title)
+            || string.IsNullOrWhiteSpace(isbn)
+            || authors is null
+            || authors.Count == 0
+            || authors.Any(string.IsNullOrWhiteSpace)
+            || !int.TryParse(yearText, out int year))
+        {
+            PrintUsage();
+            return 1;
+        }
+
+        var book = new NewBook(
+            id,
+            title,
+            authors,
+            year,
+            isbn,
+            language);
+
+        string updated =
+            new LibraryEditor().AddBook(xml, book);
+
+        string schemaDirectory =
+            GetSingle(options, "schemas") ?? "schemas";
+
+        string librarySchemaPath =
+            Path.Combine(schemaDirectory, "library.xsd");
+
+        string dcSchemaPath =
+            Path.Combine(schemaDirectory, "dc.xsd");
+
+        if (!File.Exists(librarySchemaPath))
+        {
+            Console.WriteLine(
+                $"Schema file not found: {librarySchemaPath}");
+            return 1;
+        }
+
+        if (!File.Exists(dcSchemaPath))
+        {
+            Console.WriteLine(
+                $"Schema file not found: {dcSchemaPath}");
+            return 1;
+        }
+
+        var schemaTexts = new[]
+        {
+            File.ReadAllText(librarySchemaPath),
+            File.ReadAllText(dcSchemaPath)
+        };
+
+        try
+        {
+            var validator = new XsdValidator();
+            var report = validator.Validate(updated, schemaTexts);
+
+            if (!report.IsValid)
+            {
+                PrintReport(path, "XSD", report);
+                Console.WriteLine("Nothing was written.");
+                return 1;
+            }
+        }
+        catch (XmlSchemaException ex)
+        {
+            Console.WriteLine($"Schema problem: {ex.Message}");
+            Console.WriteLine("Nothing was written.");
+            return 1;
+        }
+        catch (XmlException ex)
+        {
+            Console.WriteLine($"Schema problem: {ex.Message}");
+            Console.WriteLine("Nothing was written.");
+            return 1;
+        }
+
+        File.WriteAllText(path, updated);
+
+        Console.WriteLine($"Added book {id} to {path}.");
+        return 0;
+    }
+
     default:
         PrintUsage();
         return 1;
@@ -175,6 +281,50 @@ static int PrintReport(
 static void PrintUsage()
 {
     Console.WriteLine("Usage:");
-    Console.WriteLine("  BiblioXml <check|namespaces|titles|stats|validate-dtd> <file-path>");
-    Console.WriteLine("  BiblioXml validate-xsd <document> <schema> [<schema> ...]");
+    Console.WriteLine(
+        "  BiblioXml <check|namespaces|titles|stats|validate-dtd> <file-path>");
+    Console.WriteLine(
+        "  BiblioXml validate-xsd <document> <schema> [<schema> ...]");
+    Console.WriteLine(
+        "  BiblioXml add-book <file> --id <id> --title <title> " +
+        "--author <name> [--author <name> ...] --year <year> " +
+        "--isbn <isbn> [--language <language>] [--schemas <directory>]");
 }
+
+
+static Dictionary<string, List<string>> ParseOptions(
+    string[] args,
+    int startIndex)
+{
+    var options = new Dictionary<string, List<string>>();
+
+    for (int i = startIndex; i < args.Length; i += 2)
+    {
+        string key = args[i];
+
+        if (!key.StartsWith("--") || i + 1 >= args.Length)
+        {
+            throw new ArgumentException(
+                $"Unexpected or incomplete option: {key}");
+        }
+
+        key = key[2..];
+
+        if (!options.TryGetValue(key, out var values))
+        {
+            values = new List<string>();
+            options[key] = values;
+        }
+
+        values.Add(args[i + 1]);
+    }
+
+    return options;
+}
+
+static string? GetSingle(
+    Dictionary<string, List<string>> options,
+    string key) =>
+    options.TryGetValue(key, out var values)
+        ? values[0]
+        : null;
