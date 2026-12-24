@@ -16,6 +16,13 @@
   <xsl:param name="pageTitle" select="'BiblioXML Library'"/>
   <xsl:param name="sortBy" select="'title'"/>
 
+  <xsl:variable name="effectiveSort">
+    <xsl:choose>
+      <xsl:when test="$sortBy = 'year'">year</xsl:when>
+      <xsl:otherwise>title</xsl:otherwise>
+    </xsl:choose>
+</xsl:variable>
+
   <!-- Main library template -->
   <xsl:template match="/lib:library">
     <html lang="en">
@@ -39,12 +46,12 @@
         <xsl:choose>
           <xsl:when test="*">
             <p class="sorting">
-              <xsl:value-of select="concat('Sorted by ', $sortBy)"/>
+              <xsl:value-of select="concat('Sorted by ', $effectiveSort)"/>
             </p>
 
             <ol class="publications">
               <xsl:choose>
-                <xsl:when test="$sortBy = 'year'">
+                <xsl:when test="$effectiveSort = 'year'">
                   <xsl:apply-templates select="*">
                     <xsl:sort select="lib:year" data-type="number"/>
                     <xsl:sort select="dc:title"/>
