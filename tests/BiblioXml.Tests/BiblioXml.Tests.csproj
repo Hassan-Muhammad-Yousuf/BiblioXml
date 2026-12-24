@@ -33,4 +33,9 @@
     <ProjectReference Include="..\..\src\BiblioXml.Core\BiblioXml.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\examples\xpath\**\*.xml"
+      Link="examples\xpath\%(RecursiveDir)%(Filename)%(Extension)"
+      CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

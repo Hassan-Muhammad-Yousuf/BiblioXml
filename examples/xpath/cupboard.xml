@@ -1,0 +1,8 @@
+
+<cupboard>
+    <plate price="12.00">A</plate>
+    <plate price="18.00">B</plate>
+    <plate price="18.00">C
+        <plate price="1">D</plate>
+    </plate>
+</cupboard>
