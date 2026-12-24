@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library xmlns="urn:biblioxml:library:1.0"
+            xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <book id="b1">
+        <dc:title>Clean Code</dc:title>
+        <dc:creator>Robert C. Martin</dc:creator>
+        <year>2008</year>
+        <isbn>9780132350884</isbn>
+        <cites ref="a1"/>
+    </book>
+    <book id="b2">
+        <dc:title>Pride &amp; Prejudice</dc:title>
+        <dc:creator>Jane Austen</dc:creator>
+        <year>1813</year>
+        <isbn>9780141439518</isbn>
+    </book>
+    <book id="b3">
+        <dc:title>Stories by O'Brien</dc:title>
+        <dc:creator>Flann O'Brien</dc:creator>
+        <dc:creator>Brian O'Nolan</dc:creator>
+        <year>2001</year>
+        <isbn>9780306406157</isbn>
+        <cites ref="b2"/>
+        <cites ref="a1"/>
+    </book>
+    <article id="a1">
+        <dc:title>A Relational Model of Data</dc:title>
+        <dc:creator>E. F. Codd</dc:creator>
+        <year>1970</year>
+        <journal>CACM</journal>
+        <doi>10.1145/362384.362685</doi>
+    </article>
+    <thesis id="t1">
+        <dc:title>A Symbolic Analysis of Relay and Switching Circuits</dc:title>
+        <dc:creator>Claude E. Shannon</dc:creator>
+        <year>1937</year>
+        <university>MIT</university>
+        <degree>master</degree>
+    </thesis>
+</library>
