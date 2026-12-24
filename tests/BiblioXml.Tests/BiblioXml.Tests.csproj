@@ -7,6 +7,11 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
+<ItemGroup>
+  <Content Include="../../data/**/*.xml"
+          Link="data/%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+</ItemGroup>
   <ItemGroup>
     <None Include="..\..\schemas\*.xsd" LinkBase="schemas" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\data\**\*.xml" LinkBase="data" CopyToOutputDirectory="PreserveNewest" />
@@ -17,6 +22,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    
   </ItemGroup>
 
   <ItemGroup>

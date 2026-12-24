@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library xmlns="urn:biblioxml:library:1.0"
+        xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <book id="rule-isbn">
+        <dc:title>Invalid ISBN Example</dc:title>
+        <dc:creator>Alice Smith</dc:creator>
+        <year>2020</year>
+        <isbn>9781234567890</isbn>
+    </book>
+</library>

@@ -9,6 +9,12 @@ if (args.Length < 2)
 }
 
 string command = args[0];
+
+if (command is "generate" or "benchmark")
+{
+    return RunTool(args);
+}
+
 string path = args[1];
 
 if (command == "validate-xsd" && args.Length < 3)
@@ -74,11 +80,40 @@ switch (command)
 
         return 0;
     }
+
+        case "stats":
+    {
+        var handler = new StatisticsHandler();
+        var parser = new SaxStyleParser();
+
+        parser.Parse(xml, handler);
+
+        var stats = handler.Result;
+
+        Console.WriteLine($"Publications: {stats.Publications}");
+        Console.WriteLine($"  Books: {stats.Books}");
+        Console.WriteLine($"  Articles: {stats.Articles}");
+        Console.WriteLine($"  Theses: {stats.Theses}");
+        Console.WriteLine($"Citations: {stats.Citations}");
+        Console.WriteLine($"Distinct creators: {stats.DistinctCreators}");
+
+        string earliest = stats.EarliestYear?.ToString() ?? "N/A";
+        string latest = stats.LatestYear?.ToString() ?? "N/A";
+
+        Console.WriteLine($"Earliest year: {earliest}");
+        Console.WriteLine($"Latest year: {latest}");
+
+        return 0;
+    }
     
     case "validate-dtd":
     {
         var dtdValidator = new DtdValidator();
-        var report = dtdValidator.Validate(xml, path);
+
+        var report = dtdValidator.Validate(
+            xml,
+            Path.GetFullPath(path));
+
         return PrintReport(path, "DTD", report);
     }
 
@@ -116,6 +151,166 @@ switch (command)
         }
     }
 
+
+    case "add-book":
+    {
+        Dictionary<string, List<string>> options;
+
+        try
+        {
+            options = ParseOptions(args, 2);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine(ex.Message);
+            return 1;
+        }
+
+        string? id = GetSingle(options, "id");
+        string? title = GetSingle(options, "title");
+        string? isbn = GetSingle(options, "isbn");
+        string? yearText = GetSingle(options, "year");
+        string? language = GetSingle(options, "language");
+
+        List<string>? authors = options.GetValueOrDefault("author");
+
+        if (string.IsNullOrWhiteSpace(id)
+            || string.IsNullOrWhiteSpace(title)
+            || string.IsNullOrWhiteSpace(isbn)
+            || authors is null
+            || authors.Count == 0
+            || authors.Any(string.IsNullOrWhiteSpace)
+            || !int.TryParse(yearText, out int year))
+        {
+            PrintUsage();
+            return 1;
+        }
+
+        var book = new NewBook(
+            id,
+            title,
+            authors,
+            year,
+            isbn,
+            language);
+
+        string updated =
+            new LibraryEditor().AddBook(xml, book);
+
+        string schemaDirectory =
+            GetSingle(options, "schemas") ?? "schemas";
+
+        string librarySchemaPath =
+            Path.Combine(schemaDirectory, "library.xsd");
+
+        string dcSchemaPath =
+            Path.Combine(schemaDirectory, "dc.xsd");
+
+        if (!File.Exists(librarySchemaPath))
+        {
+            Console.WriteLine(
+                $"Schema file not found: {librarySchemaPath}");
+            return 1;
+        }
+
+        if (!File.Exists(dcSchemaPath))
+        {
+            Console.WriteLine(
+                $"Schema file not found: {dcSchemaPath}");
+            return 1;
+        }
+
+        var schemaTexts = new[]
+        {
+            File.ReadAllText(librarySchemaPath),
+            File.ReadAllText(dcSchemaPath)
+        };
+
+        try
+        {
+            var validator = new XsdValidator();
+            var report = validator.Validate(updated, schemaTexts);
+
+            if (!report.IsValid)
+            {
+                PrintReport(path, "XSD", report);
+                Console.WriteLine("Nothing was written.");
+                return 1;
+            }
+        }
+        catch (XmlSchemaException ex)
+        {
+            Console.WriteLine($"Schema problem: {ex.Message}");
+            Console.WriteLine("Nothing was written.");
+            return 2;
+        }
+        catch (XmlException ex)
+        {
+            Console.WriteLine($"Schema problem: {ex.Message}");
+            Console.WriteLine("Nothing was written.");
+            return 2;
+        }
+
+        var ruleChecker = new BusinessRuleChecker();
+        IReadOnlyList<RuleViolation> violations =
+            ruleChecker.Check(updated);
+
+        if (violations.Count > 0)
+        {
+            foreach (RuleViolation violation in violations)
+            {
+                Console.WriteLine(
+                    $"RULE {violation.Rule} [{violation.PublicationId}]: " +
+                    violation.Message);
+            }
+
+            Console.WriteLine($"{violations.Count} business rule violation(s) found.");
+            Console.WriteLine("Nothing was written.");
+
+            return 1;
+        }
+
+
+        File.WriteAllText(path, updated);
+
+        Console.WriteLine($"Added book {id} to {path}.");
+        return 0;
+    }
+
+    case "check-rules":
+    {
+        var businessRuleChecker = new BusinessRuleChecker();
+
+        IReadOnlyList<RuleViolation> violations =
+            businessRuleChecker.Check(xml);
+
+        if (violations.Count == 0)
+        {
+            var statisticsHandler = new StatisticsHandler();
+            var parser = new SaxStyleParser();
+
+            parser.Parse(xml, statisticsHandler);
+
+            Console.WriteLine(
+                $"OK: all {statisticsHandler.Result.Publications} " +
+                "publications satisfy the business rules.");
+
+            return 0;
+        }
+
+        foreach (RuleViolation violation in violations)
+        {
+            Console.WriteLine(
+                $"RULE {violation.Rule} [{violation.PublicationId}]: " +
+                violation.Message);
+        }
+
+        Console.WriteLine(
+            $"{violations.Count} business rule violation(s) found.");
+
+        return 1;
+    }
+
     default:
         PrintUsage();
         return 1;
@@ -150,6 +345,147 @@ static int PrintReport(
 static void PrintUsage()
 {
     Console.WriteLine("Usage:");
-    Console.WriteLine("  BiblioXml <check|namespaces|titles|validate-dtd> <file-path>");
-    Console.WriteLine("  BiblioXml validate-xsd <document> <schema> [<schema> ...]");
+    Console.WriteLine(
+    "  BiblioXml <check|namespaces|titles|stats|check-rules|validate-dtd> <file-path>");
+    Console.WriteLine(
+        "  BiblioXml validate-xsd <document> <schema> [<schema> ...]");
+    Console.WriteLine(
+        "  BiblioXml add-book <file> --id <id> --title <title> " +
+        "--author <name> [--author <name> ...] --year <year> " +
+        "--isbn <isbn> [--language <language>] [--schemas <directory>]");
+    Console.WriteLine("  BiblioXml generate <book-count> <output-file>");
+    Console.WriteLine("  BiblioXml benchmark <file-path>");
 }
+
+static int RunTool(string[] args)
+{
+    if (args[0] == "generate")
+    {
+        if (args.Length != 3 ||
+            !int.TryParse(args[1], out int count) ||
+            count < 1)
+        {
+            Console.WriteLine(
+                "Usage: BiblioXml generate <book-count> <output-file>");
+            return 1;
+        }
+
+        using var output = File.Create(args[2]);
+
+        new LibraryGenerator().Write(output, count);
+
+        Console.WriteLine($"Wrote {count} books to {args[2]}.");
+        return 0;
+    }
+
+    if (args.Length != 2)
+    {
+        Console.WriteLine("Usage: BiblioXml benchmark <file-path>");
+        return 1;
+    }
+
+    return RunBenchmark(args[1]);
+}
+
+static int RunBenchmark(string path)
+{
+    if (!File.Exists(path))
+    {
+        Console.WriteLine($"File not found: {path}");
+        return 1;
+    }
+
+    double fileMb =
+        new FileInfo(path).Length / 1024.0 / 1024.0;
+
+    Console.WriteLine($"File size: {fileMb:F1} MB");
+
+    long saxBytes = MeasureRetainedBytes(() =>
+    {
+        var handler = new StatisticsHandler();
+
+        using var reader = File.OpenText(path);
+
+        new SaxStyleParser().Parse(reader, handler);
+
+        return handler.Result;
+    }, out long saxMs);
+
+    long domBytes = MeasureRetainedBytes(() =>
+    {
+        var document = new System.Xml.XmlDocument();
+        document.Load(path);
+        return document;
+    }, out long domMs);
+
+    Console.WriteLine(
+        $"SAX-style: {saxMs} ms, memory kept afterwards " +
+        $"{saxBytes / 1024.0 / 1024.0:F2} MB");
+
+    Console.WriteLine(
+        $"DOM      : {domMs} ms, memory kept afterwards " +
+        $"{domBytes / 1024.0 / 1024.0:F2} MB");
+
+    return 0;
+}
+
+static long MeasureRetainedBytes(
+    Func<object> work,
+    out long elapsedMs)
+{
+    GC.Collect();
+
+    long before = GC.GetTotalMemory(forceFullCollection: true);
+
+    var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+    object result = work();
+
+    stopwatch.Stop();
+
+    elapsedMs = stopwatch.ElapsedMilliseconds;
+
+    long after = GC.GetTotalMemory(forceFullCollection: true);
+
+    GC.KeepAlive(result);
+
+    return after - before;
+}
+
+
+static Dictionary<string, List<string>> ParseOptions(
+    string[] args,
+    int startIndex)
+{
+    var options = new Dictionary<string, List<string>>();
+
+    for (int i = startIndex; i < args.Length; i += 2)
+    {
+        string key = args[i];
+
+        if (!key.StartsWith("--") || i + 1 >= args.Length)
+        {
+            throw new ArgumentException(
+                $"Unexpected or incomplete option: {key}");
+        }
+
+        key = key[2..];
+
+        if (!options.TryGetValue(key, out var values))
+        {
+            values = new List<string>();
+            options[key] = values;
+        }
+
+        values.Add(args[i + 1]);
+    }
+
+    return options;
+}
+
+static string? GetSingle(
+    Dictionary<string, List<string>> options,
+    string key) =>
+    options.TryGetValue(key, out var values)
+        ? values[0]
+        : null;
