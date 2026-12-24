@@ -14,6 +14,8 @@ BiblioXml/
 │   ├── xsd-fixtures/
 │   │   ├── valid/
 │   │   └── invalid/
+│   ├── rule-fixtures/
+│   │   └── invalid/
 │   ├── library.dtd
 │   ├── library.xml
 │   └── broken-*.xml
@@ -29,6 +31,9 @@ BiblioXml/
 │       ├── missing-xsi-type.xml
 │       ├── incomplete-subtype.xml
 │       └── unrelated-type.xml
+├── docs/
+│   ├── sax-vs-dom.md
+│   └── xsd-notes.md
 ├── src/
 │   ├── BiblioXml.Cli/
 │   └── BiblioXml.Core/
@@ -44,7 +49,9 @@ BiblioXml/
 - `data/invalid-xsd/` contains examples that violate XSD constraints.
 - `data/xsd-fixtures/valid/` contains valid publication documents.
 - `data/xsd-fixtures/invalid/` contains documents designed to violate specific schema rules.
+- `data/rule-fixtures/` contains documents designed to test application-level business rules.
 - `examples/xsi-type/` contains a separate experiment demonstrating XSD type extension and `xsi:type` validation.
+- `docs/` contains project notes and XML processing comparisons.
 
 ## Features
 
@@ -58,6 +65,12 @@ BiblioXml/
 - Supports namespace-aware validation.
 - Supports XSD data types, patterns, numeric ranges, and value restrictions.
 - Supports abstract complex types, type extension, and type restriction.
+- Provides push-style XML processing using `XmlReader`.
+- Calculates library statistics using streaming processing.
+- Adds books using DOM manipulation and XML serialization.
+- Checks ISBN-13 check digits and citation chronology.
+- Generates large XML library documents using a streaming `XmlWriter`.
+- Compares SAX-style processing and DOM loading through a benchmark command.
 - Includes valid and invalid XML fixtures for automated testing.
 
 ## XML Namespaces
@@ -196,6 +209,75 @@ A separate experiment in `examples/xsi-type/` demonstrates how `xsi:type` select
 
 It includes valid and invalid examples showing that the selected type must be validly derived from the element's declared type.
 
+## XML Processing Models
+
+BiblioXml demonstrates three XML processing approaches.
+
+### Push Model (SAX-style)
+
+The parser reads XML and sends events to an application handler.
+
+The project implements this using `SaxStyleParser`, `ISaxHandler`, and `XmlReader`.
+
+It is suitable for sequential processing without retaining the complete XML document.
+
+### Pull Model
+
+The application controls reading by requesting the next XML node using `XmlReader.Read()`.
+
+This provides forward-only reading with control over the processing loop.
+
+### Tree Model (DOM)
+
+The complete XML document is loaded into an object tree using `XmlDocument`.
+
+DOM supports navigation, random access, and document modification, but requires more memory.
+
+### Models Used by CLI Commands
+
+| Command | Model | Reason |
+|---|---|---|
+| `stats` | Push | Calculates statistics while processing XML events. |
+| `add-book` | DOM | Modifies the document by adding a new book. |
+| `check-rules` | DOM | Looks up publication IDs and years to check citation chronology. |
+
+### SAX vs DOM Benchmark
+
+The project includes a streaming library generator and a benchmark command.
+
+The benchmark compares processing time and retained managed memory for SAX-style processing and DOM loading.
+
+A confirmed measurement for a 100,000-book document:
+
+| Books | File size | SAX time | SAX memory | DOM time | DOM memory |
+|---:|---:|---:|---:|---:|---:|
+| 100,000 | 15.2 MB | 575 ms | -0.01 MB | 374 ms | 146.32 MB |
+
+The slightly negative SAX memory result is measurement noise caused by garbage collection.
+
+The benchmark measures retained managed memory after processing, not peak memory or total allocations.
+
+DOM was faster in this particular measurement, but retained substantially more memory. Streaming is useful when processing large documents with limited memory and when the operation can be performed sequentially.
+
+See [`docs/sax-vs-dom.md`](docs/sax-vs-dom.md) for the processing-model comparison and benchmark discussion.
+
+## Business-Rule Validation
+
+Some application rules cannot conveniently be expressed using the project's XSD 1.0 schemas.
+
+BiblioXml implements these rules in `BusinessRuleChecker`.
+
+Current rules include:
+
+- **ISBN-13 check digit:** verifies the checksum using alternating weights of 1 and 3.
+- **Citation chronology:** checks that a publication does not cite another publication from a later year.
+
+The `check-rules` command performs these checks after XML parsing.
+
+A document can be well-formed and XSD-valid but still violate business rules.
+
+The `data/rule-fixtures/` directory contains invalid examples for testing these rules.
+
 ## CLI Usage
 
 Run commands from the solution root directory.
@@ -242,13 +324,71 @@ dotnet run --project src/BiblioXml.Cli -- validate-xsd data/library.xml schemas/
 
 The command accepts an XML file followed by one or more XSD schema files. It compiles the supplied schemas and validates the XML document against them.
 
+### 6. Display library statistics
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- stats data/library.xml
+```
+
+Displays:
+
+- Total publications.
+- Books, articles, and theses.
+- Citations.
+- Distinct creators.
+- Earliest and latest publication years.
+
+Statistics are calculated using the push-style parser.
+
+### 7. Add a book
+
+The `add-book` command adds a new book to the library using DOM manipulation.
+
+It accepts book details such as an ID, title, author, year, and ISBN. The updated document is validated against the XSD schemas before being written.
+
+### 8. Check business rules
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- check-rules data/library.xml
+```
+
+Checks ISBN-13 check digits and citation chronology.
+
+### 9. Generate a library
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- generate 10000 /tmp/library-10k.xml
+```
+
+Generates an XML library containing the requested number of books using a streaming `XmlWriter`.
+
+Generated benchmark files can be stored in `/tmp` rather than committed to the repository.
+
+### 10. Benchmark XML processing
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- benchmark /tmp/library-10k.xml
+```
+
+Compares SAX-style processing and DOM loading, reporting file size, processing time, and retained managed memory.
+
 ## Exit Codes
 
 | Exit code | Meaning |
 |---|---|
 | `0` | Command completed successfully; document is valid where validation applies. |
-| `1` | Invalid XML, validation errors, missing files, or incorrect command usage. |
+| `1` | Invalid XML, validation errors, business-rule violations, missing files, or incorrect command usage. |
 | `2` | XSD schema problem, such as an invalid schema definition. |
+
+## Validation Layers
+
+BiblioXml separates validation into three layers.
+
+1. **Well-formedness:** checks basic XML syntax, including element nesting and valid XML structure.
+2. **Structural validation:** checks document structure using DTD or XSD rules, including required elements, attributes, data types, and references.
+3. **Business-rule validation:** checks application-specific rules such as ISBN-13 check digits and citation chronology.
+
+A document can be well-formed and XSD-valid but still violate business rules.
 
 ## Build and Test
 
@@ -279,7 +419,11 @@ The test suite includes:
 - XSD validation tests.
 - Data-driven valid and invalid fixture tests.
 - `xsi:type` lab tests.
-- Cross-phase integration tests.
+- SAX-style parser tests.
+- Statistics handler tests.
+- DOM editing tests.
+- ISBN-13 and business-rule tests.
+- XML generator tests.
 
 ## Technologies
 
@@ -287,6 +431,8 @@ The test suite includes:
 - .NET 10
 - System.Xml
 - System.Xml.Schema
+- XmlReader and XmlWriter
+- XmlDocument (DOM)
 - xUnit
 
 ## Known Limitations
@@ -295,9 +441,11 @@ The test suite includes:
 - DTD validation is not namespace-aware. DTD element declarations match literal qualified names, so changing an element prefix can cause validation to fail even when the namespace URI remains the same.
 - The DTD describes only the original book-only model and is intentionally frozen.
 - XSD validation supports XSD 1.0 only.
-- ISBN validation checks the 13-digit format but does not calculate or verify the ISBN check digit.
+- ISBN validation in the XSD checks the 13-digit format but does not calculate the ISBN check digit. The application-level business-rule checker performs that calculation.
 - DOI validation uses a simplified pattern and does not verify DOI registration or resolution.
 - Application-specific cross-field and business rules are not implemented in the XSD schemas. These checks belong in the application layer.
+- `LibraryEditor` loads the XML string into a DOM tree, so it is not intended for extremely large documents.
+- The benchmark measures retained managed memory rather than peak memory.
 
 ## Project Status
 
@@ -310,3 +458,5 @@ The test suite includes:
 **Phase 4 — XSD Validation:** XML Schema validation, schema imports, data type restrictions, and automated validation tests.
 
 **Phase 5 — XSD Inheritance:** Abstract publication types, book, article, and thesis models, single-author restrictions, valid and invalid fixtures, `xsi:type` experiments, and cross-phase integration tests.
+
+**Phase 6 — XML Processing:** DOM learning tests, SAX-style parsing, streaming statistics, DOM-based editing, ISBN-13 and business-rule validation, XML generation, and SAX vs DOM benchmarking.
