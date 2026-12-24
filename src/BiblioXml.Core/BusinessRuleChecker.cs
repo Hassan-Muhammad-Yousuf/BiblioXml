@@ -75,7 +75,7 @@ public class BusinessRuleChecker
             foreach (XmlNode citation in citations)
             {
                 if (citation is not XmlElement citationElement)
-                continue;
+                {continue;}
 
             string targetId = citationElement.GetAttribute("ref");
 

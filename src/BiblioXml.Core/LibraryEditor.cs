@@ -16,20 +16,18 @@ public class LibraryEditor
             ?? throw new InvalidOperationException(
                 "The document has no root element.");
 
-        // Create the book in the library namespace.
         XmlElement bookElement =
             document.CreateElement("book", Namespaces.Library);
 
-        // Add required ID attribute.
         bookElement.SetAttribute("id", book.Id);
 
-        // Add language only when supplied.
         if (book.Language is not null)
         {
             bookElement.SetAttribute("language", book.Language);
         }
 
-        // Add Dublin Core title.
+        // Preserve the XSD sequence: title, creator(s), year, then ISBN.
+
         bookElement.AppendChild(
             CreateTextElement(
                 document,
@@ -37,7 +35,6 @@ public class LibraryEditor
                 Namespaces.DublinCore,
                 book.Title));
 
-        // Add one Dublin Core creator per author.
         foreach (string creator in book.Creators)
         {
             bookElement.AppendChild(
@@ -48,7 +45,6 @@ public class LibraryEditor
                     creator));
         }
 
-        // Add publication year.
         bookElement.AppendChild(
             CreateTextElement(
                 document,
@@ -56,7 +52,6 @@ public class LibraryEditor
                 Namespaces.Library,
                 book.Year.ToString()));
 
-        // Add ISBN.
         bookElement.AppendChild(
             CreateTextElement(
                 document,
@@ -64,7 +59,6 @@ public class LibraryEditor
                 Namespaces.Library,
                 book.Isbn));
 
-        // Append the completed book to the library.
         root.AppendChild(bookElement);
 
         return Serialize(document);

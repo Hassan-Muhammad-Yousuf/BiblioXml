@@ -109,7 +109,11 @@ switch (command)
     case "validate-dtd":
     {
         var dtdValidator = new DtdValidator();
-        var report = dtdValidator.Validate(xml, path);
+
+        var report = dtdValidator.Validate(
+            xml,
+            Path.GetFullPath(path));
+
         return PrintReport(path, "DTD", report);
     }
 
@@ -238,14 +242,34 @@ switch (command)
         {
             Console.WriteLine($"Schema problem: {ex.Message}");
             Console.WriteLine("Nothing was written.");
-            return 1;
+            return 2;
         }
         catch (XmlException ex)
         {
             Console.WriteLine($"Schema problem: {ex.Message}");
             Console.WriteLine("Nothing was written.");
+            return 2;
+        }
+
+        var ruleChecker = new BusinessRuleChecker();
+        IReadOnlyList<RuleViolation> violations =
+            ruleChecker.Check(updated);
+
+        if (violations.Count > 0)
+        {
+            foreach (RuleViolation violation in violations)
+            {
+                Console.WriteLine(
+                    $"RULE {violation.Rule} [{violation.PublicationId}]: " +
+                    violation.Message);
+            }
+
+            Console.WriteLine($"{violations.Count} business rule violation(s) found.");
+            Console.WriteLine("Nothing was written.");
+
             return 1;
         }
+
 
         File.WriteAllText(path, updated);
 

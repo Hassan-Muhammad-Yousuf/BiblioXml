@@ -10,7 +10,7 @@
 
 | Command | Model | Reason |
 |---|---|---|
-| `stats` | Push | Calculates statistics while reading without storing the whole document. |
+| `stats` | Push | Processes XML through events without building a DOM tree. |
 | `add-book` | DOM | Needs to modify the document by adding a book. |
 | `check-rules` | DOM | Needs to look up publication IDs and years when checking citations. |
 
@@ -38,4 +38,5 @@ Streaming is preferable when documents are very large, memory is limited, and pr
 
 - `check-rules` could use SAX in two passes: first collect publication IDs and years, then check ISBNs and citations. This saves DOM memory but requires parsing the file twice and retaining a lookup dictionary.
 - `SaxStyleParser` accepts a `TextReader`, allowing files to be read incrementally without loading the entire XML into a string.
+- Although `SaxStyleParser` supports incremental reading through `TextReader`, the CLI currently reads the entire XML file into a string before running its common well-formedness check. Therefore, the `stats` command is event-driven but is not fully streaming end to end.
 - `LibraryEditor` accepts a string and creates an `XmlDocument`. For huge files, the original string, DOM tree, and serialized output can consume substantial memory.

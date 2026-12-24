@@ -124,5 +124,10 @@ public class StatisticsHandlerTests
         Assert.Equal(1, result.Books);
         Assert.Equal(1, result.Articles);
         Assert.Equal(1, result.Theses);
+        Assert.Equal(3, result.Publications);
+        Assert.Equal(3, result.Citations);
+        Assert.Equal(3, result.DistinctCreators);
+        Assert.Equal(2020, result.EarliestYear);
+        Assert.Equal(2023, result.LatestYear);
     }
 }

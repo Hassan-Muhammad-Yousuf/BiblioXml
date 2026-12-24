@@ -23,7 +23,7 @@ public class SaxStyleParser
             switch (reader.NodeType)
             {
                 case XmlNodeType.Element:
-                        string namespaceUri = reader.NamespaceURI;
+                        {string namespaceUri = reader.NamespaceURI;
                         string localName = reader.LocalName;
                         bool isEmptyElement = reader.IsEmptyElement;
 
@@ -35,7 +35,7 @@ public class SaxStyleParser
                         {
                             handler.EndElement(namespaceUri, localName);
                         }
-                    break;
+                    break;}
 
                 case XmlNodeType.EndElement:
                     handler.EndElement(reader.NamespaceURI, reader.LocalName);

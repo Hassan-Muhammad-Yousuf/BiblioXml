@@ -113,16 +113,23 @@ public class SaxStyleParserTests
     }
 
     [Fact]
-    public void Parse_WhitespaceBetweenElements_ProducesNoCharactersEvent()
+    public void Parse_WhitespaceBetweenElements_ProducesExpectedEvents()
     {
         var handler = new RecordingHandler();
 
         new SaxStyleParser().Parse(
             "<root>\n  <child>text</child>\n</root>", handler);
 
-        Assert.DoesNotContain(
-            handler.Events,
-            e => e.StartsWith("chars:\n"));
+        Assert.Equal(
+            new[]
+            {
+                "start:root",
+                "start:child",
+                "chars:text",
+                "end:child",
+                "end:root"
+            },
+            handler.Events);
     }
 
     [Fact]
