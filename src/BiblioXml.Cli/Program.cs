@@ -1,6 +1,7 @@
 ﻿using System.Xml;
 using System.Xml.Schema;
 using BiblioXml.Core;
+using System.Xml.XPath;
 
 if (args.Length < 2)
 {
@@ -18,6 +19,12 @@ if (command is "generate" or "benchmark")
 string path = args[1];
 
 if (command == "validate-xsd" && args.Length < 3)
+{
+    PrintUsage();
+    return 1;
+}
+
+if (command == "search" && args.Length < 3)
 {
     PrintUsage();
     return 1;
@@ -80,6 +87,95 @@ switch (command)
 
         return 0;
     }
+
+
+    case "search":
+    {
+        Dictionary<string, List<string>> options;
+
+        try
+        {
+            options = ParseOptions(args, 3);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine(ex.Message);
+            return 1;
+        }
+
+        var extraNamespaces = new Dictionary<string, string>();
+
+        if (options.TryGetValue("ns", out var namespaceValues))
+        {
+            foreach (string value in namespaceValues)
+            {
+                string[] parts = value.Split('=', 2);
+
+                if (parts.Length != 2
+                    || string.IsNullOrWhiteSpace(parts[0])
+                    || string.IsNullOrWhiteSpace(parts[1]))
+                {
+                    Console.WriteLine(
+                        $"Invalid namespace option: {value}. Expected prefix=uri.");
+                    return 1;
+                }
+
+                extraNamespaces[parts[0]] = parts[1];
+            }
+        }
+
+        try
+        {
+            var evaluator = new XPathEvaluator();
+
+            XPathResult xpathResult = evaluator.Evaluate(
+                xml,
+                args[2],
+                extraNamespaces);
+
+            if (xpathResult.Kind == XPathResultKind.NodeSet)
+            {
+                Console.WriteLine(
+                    xpathResult.Nodes.Count == 0
+                        ? "0 node(s)."
+                        : $"{xpathResult.Nodes.Count} node(s):");
+
+                foreach (BiblioXml.Core.XPathItem node in xpathResult.Nodes)
+                {
+                    string value = node.Value;
+
+                    if (value.Length > 80)
+                    {
+                        value = value[..79] + "…";
+                    }
+
+                    Console.WriteLine(
+                        $"[{node.NodeType}] {node.Name}: {value}");
+                }
+
+                if (xpathResult.Nodes.Count == 0
+                    && !args[2].Contains("lib:")
+                    && !args[2].Contains("dc:"))
+                {
+                    Console.WriteLine(
+                        "In XPath 1.0 unprefixed names never match the default namespace. Try `lib:`.");
+                }
+            }
+            else
+            {
+                Console.WriteLine(
+                    $"{xpathResult.Kind}: {xpathResult.Scalar}");
+            }
+
+            return 0;
+        }
+        catch (XPathException ex)
+        {
+            Console.WriteLine($"Invalid XPath: {ex.Message}");
+            return 2;
+        }
+    }
+
 
         case "stats":
     {
@@ -355,6 +451,8 @@ static void PrintUsage()
         "--isbn <isbn> [--language <language>] [--schemas <directory>]");
     Console.WriteLine("  BiblioXml generate <book-count> <output-file>");
     Console.WriteLine("  BiblioXml benchmark <file-path>");
+    Console.WriteLine(
+    "  BiblioXml search <file> <xpath-expression> [--ns <prefix=uri> ...]");
 }
 
 static int RunTool(string[] args)
