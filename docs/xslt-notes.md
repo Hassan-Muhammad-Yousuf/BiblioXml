@@ -2,7 +2,7 @@
 
 ## L1 — Anschrift
 
-**Prediction:** Only `Vorname`, `Nachname`, `Strasse`, `PLZ`, and `Ort` will appear. `Tel`, `Fax`, `PW`, and `M` will be hidden. The XML declaration should specify UTF-8 encoding.
+**Prediction:** Only `Vorname`, `Nachname`, `Strasse`, `PLZ`, and `Ort` will appear. Sensitive fields will be hidden.
 
 **Actual output:**
 ```xml
@@ -16,11 +16,11 @@
 </Anschrift>
 ```
 
-**Lesson:** `xsl:copy-of` copies only the selected XML nodes. This allows unwanted fields, including sensitive information, to be excluded from the output.
+**Lesson:** `xsl:copy-of` copies only selected nodes.
 
 ## L2 — Empty stylesheet
 
-**Prediction:** Built-in XSLT template rules will output the text content of the document, including the sensitive value `pass123`.
+**Prediction:** Built-in template rules will output all text, including `pass123`.
 
 **Actual output:**
 ```text
@@ -35,11 +35,11 @@ Ahorn Weg 3
 Chemnitz
 ```
 
-**Lesson:** XSLT's built-in template rules recursively process elements and output their text nodes. An empty stylesheet does not remove sensitive information.
+**Lesson:** Built-in rules recursively process document and element children and copy text and attribute values. Comments and processing instructions produce no output. An empty stylesheet is therefore not a security filter: sensitive text can leak.
 
 ## L3 — value-of and node selection
 
-**Prediction:** `value-of select="//tier"` will output only the first matching animal's text, `Pferd`. The `for-each` instruction will list all five animal names, and the count will be 5.
+**Prediction:** `value-of select="//tier"` returns only the first animal, `Pferd`. A loop lists all five animals.
 
 **Actual output:**
 ```text
@@ -49,11 +49,11 @@ Names: Blacky Zewa Knut Lisa BigKing
 Count: 5
 ```
 
-**Lesson:** `xsl:value-of` outputs the string value of the first node in a selected node-set. `xsl:for-each` processes every selected node, while `count()` returns the number of matching nodes.
+**Lesson:** `xsl:value-of` returns the string value of the first selected node. `xsl:for-each` processes every selected node; `count()` counts them.
 
 ## L4 — Sorting
 
-**Prediction:** Text sorting will produce `10, 100, 2, 9`. Numeric sorting will produce `2, 9, 10, 100`.
+**Prediction:** Text sorting gives `10, 100, 2, 9`; numeric sorting gives `2, 9, 10, 100`.
 
 **Actual output:**
 ```text
@@ -62,11 +62,11 @@ Text sorting:
 Numeric sorting: 2 9 10 100
 ```
 
-**Lesson:** `data-type="text"` sorts values lexicographically (character by character), while `data-type="number"` sorts them by numerical value.
+**Lesson:** Text sorting is lexicographical. Use `data-type="number"` for numeric values.
 
 ## L5 — Zoo names
 
-**Prediction:** Animals will be sorted alphabetically by name: BigKing, Blacky, Knut, Lisa, and Zewa. Blacky and Zewa will receive the `[sick bay]` label because they are descendants of `krankenstation`.
+**Prediction:** Animals are sorted alphabetically. Blacky and Zewa receive `[sick bay]`.
 
 **Actual output:**
 ```text
@@ -78,4 +78,66 @@ Lisa (Eisbär)
 Zewa (Katze) [sick bay]
 ```
 
-**Lesson:** `xsl:sort` sorts the selected animals by their names. The XPath axis `ancestor::krankenstation` identifies animals located inside the sick bay, even if they are nested within other elements.
+**Lesson:** `xsl:sort` orders selected nodes. `ancestor::krankenstation` identifies animals inside the sick bay.
+
+---
+
+## XSLT and XPath concepts
+
+- **`apply-templates`:** Delegates selected nodes to matching templates. Used for publications in `bibliography.xsl`.
+- **`for-each`:** Iterates directly over selected nodes. Used for publication creators.
+- **`match`:** Defines which nodes a template handles.
+- **`select`:** Defines which nodes or values an instruction processes.
+- **`exclude-result-prefixes`:** Prevents unnecessary source namespace declarations in the result.
+- **Attribute value templates:** Insert XPath values into attributes, e.g. `href="#{$ref}"`.
+
+Text sorting produces `10, 100, 2, 9` because it compares characters. Numeric sorting uses `data-type="number"`.
+
+## Transformation pipeline
+
+1. Source XML is parsed into a source tree.
+2. Templates and XPath expressions process the source.
+3. Instructions construct the result tree.
+4. The result tree is serialized into output.
+
+`xsl:output` controls serialization, including method, encoding, indentation, declaration, and doctype.
+
+## Serialization and browser compatibility
+
+The bibliography uses `method="xml"` to produce predictable, well-formed output.
+
+Two browser considerations:
+
+- The HTML doctype `about:legacy-compat` and `<html lang="en">` help browsers interpret the page in standards mode.
+- XML serialization can self-close empty elements. The stylesheet avoids empty non-void HTML elements, and a test checks this.
+
+## Encoding
+
+A `StringWriter` reports UTF-16 encoding, which can cause an XML declaration to disagree with the actual saved UTF-8 file.
+
+BiblioXml avoids this by cloning `OutputSettings`, setting UTF-8 without a BOM, serializing through a `MemoryStream`, and decoding the bytes as UTF-8.
+
+## Security
+
+- `document()` can access external XML resources.
+- XSLT scripts can execute code.
+
+BiblioXml uses `XsltSettings.Default` and a null resolver when loading stylesheets. This disables document access and script execution and prevents external stylesheet resolution.
+
+## XSLT versions
+
+.NET's built-in `XslCompiledTransform` supports XSLT 1.0 and XPath 1.0. XSLT 2.0 adds sequences, grouping, and regular expressions. XSLT 3.0 adds features such as streaming, maps, and arrays. The built-in .NET engine does not support versions 2.0 or 3.0.
+
+## Bibliography transformation
+
+`xslt/bibliography.xsl` transforms `data/library.xml` into `docs/index.html`.
+
+It supports publication counts, books, articles, theses, DOI links, citations, custom page titles, and sorting by title or year. The generated page uses `docs/bibliography.css`.
+
+Regenerate it with:
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- transform data/library.xml xslt/bibliography.xsl --out docs/index.html
+```
+
+A freshness test checks that the committed HTML matches a fresh transformation.
