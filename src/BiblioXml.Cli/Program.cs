@@ -247,6 +247,40 @@ switch (command)
         return 0;
     }
 
+    case "check-rules":
+    {
+        var businessRuleChecker = new BusinessRuleChecker();
+
+        IReadOnlyList<RuleViolation> violations =
+            businessRuleChecker.Check(xml);
+
+        if (violations.Count == 0)
+        {
+            var statisticsHandler = new StatisticsHandler();
+            var parser = new SaxStyleParser();
+
+            parser.Parse(xml, statisticsHandler);
+
+            Console.WriteLine(
+                $"OK: all {statisticsHandler.Result.Publications} " +
+                "publications satisfy the business rules.");
+
+            return 0;
+        }
+
+        foreach (RuleViolation violation in violations)
+        {
+            Console.WriteLine(
+                $"RULE {violation.Rule} [{violation.PublicationId}]: " +
+                violation.Message);
+        }
+
+        Console.WriteLine(
+            $"{violations.Count} business rule violation(s) found.");
+
+        return 1;
+    }
+
     default:
         PrintUsage();
         return 1;
@@ -282,7 +316,7 @@ static void PrintUsage()
 {
     Console.WriteLine("Usage:");
     Console.WriteLine(
-        "  BiblioXml <check|namespaces|titles|stats|validate-dtd> <file-path>");
+    "  BiblioXml <check|namespaces|titles|stats|check-rules|validate-dtd> <file-path>");
     Console.WriteLine(
         "  BiblioXml validate-xsd <document> <schema> [<schema> ...]");
     Console.WriteLine(
