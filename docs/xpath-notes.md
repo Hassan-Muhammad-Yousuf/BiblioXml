@@ -2,25 +2,28 @@
 
 ## Step 1: XPath Paper Lab
 
-| # | XPath expression | Correct result |
-|---|---|---|
-| 1 | `/cupboard/plate` | A, B, C |
-| 2 | `//plate` | A, B, C, D |
-| 3 | `count(/cupboard/plate)` / `count(//plate)` | 3, 4 |
-| 4 | `//plate[@price="18.00"]` | B, C |
-| 5 | `//plate[1]` | A, D |
-| 6 | `(//plate)[1]` | A |
-| 7 | `//plate[last()]` | C, D |
-| 8 | `/cupboard/*/plate` | D |
-| 9 | `//plate[@price > 10]` | A, B, C |
-| 10 | `sum(//plate/@price)` | 49 |
-| 11 | `//plate[plate]` | C |
-| 12 | `/cupboard/plate[2]/following-sibling::plate` | C |
-| 13 | `count(//plate \| //cupboard)` | 5 |
-| 14a | `//plate[@price="18.00"][1]` | B |
-| 14b | `//plate[1][@price="18.00"]` | Empty |
+| # | XPath expression | Prediction | Correct result | Wrong? Why? |
+|---|---|---|---|---|
+| 1 | `/cupboard/plate` | A, B, C | A, B, C | No |
+| 2 | `//plate` | A, B, C, D | A, B, C, D | No |
+| 3 | `count(/cupboard/plate)` / `count(//plate)` | 3 / 4 | 3 / 4 | No |
+| 4 | `//plate[@price="18.00"]` | B, C | B, C | No |
+| 5 | `//plate[1]` | A | A, D | Yes — first plate under each parent. |
+| 6 | `(//plate)[1]` | A | A | No |
+| 7 | `//plate[last()]` | C | C, D | Yes — last plate under each parent. |
+| 8 | `/cupboard/*/plate` | D | D | No |
+| 9 | `//plate[@price > 10]` | A, B, C | A, B, C | No |
+| 10 | `sum(//plate/@price)` | 49 | 49 | No |
+| 11 | `//plate[plate]` | C | C | No |
+| 12 | `/cupboard/plate[2]/following-sibling::plate` | C | C | No |
+| 13 | `count(//plate \| //cupboard)` | 5 | 5 | No |
+| 14a | `//plate[@price="18.00"][1]` | B | B | No |
+| 14b | `//plate[1][@price="18.00"]` | Empty | Empty | No |
+| 15 | `(//plate)[last()]` | C | D | Yes — selects the last plate in the complete result set. |
+| 16 | `//plate[position() > 1]` | B, C, D | B, C, D | No |
+| 17 | `//plate[@price][2]` | B | B | No |
 
-**Completed:** Predictions, mistake review, XML validation and XPath verification with `xmllint`.
+**Note:** The original Step 1 predictions were not preserved as a separate contemporaneous record. The original results were verified during the lab; rows 15–17 were added during review.
 
 ## Step 6: Experiments
 
@@ -33,8 +36,8 @@ Tested using `examples/xpath/sample-library.xml`.
 | E2: `//*[local-name()='book']/dc:title` | 3 titles | `local-name()` ignores namespace identity. |
 | E3: `count(//x:book)` | `Number: 3` | Prefixes are aliases for namespace URIs. |
 | E4: `id('b1')` | `0 node(s).` | Ordinary `id` attributes are not XML IDs. |
-| E5: `lower-case()`, `matches()`, `string-join()` | All return `Invalid XPath: XsltContext is needed for this query because of an unknown function.` | .NET evaluator supports XPath 1.0, not these XPath 2.0 functions. |
-| E6: Single-quoted apostrophe | `Invalid XPath: '//lib:book[dc:creator = 'Brian O'Nolan']/dc:title' has an invalid token.` | Apostrophes break single-quoted literals. |
+| E5: `lower-case()`, `matches()`, `string-join()` | Unknown-function error | .NET evaluator supports XPath 1.0, not these XPath 2.0 functions. |
+| E6: Single-quoted apostrophe | Invalid XPath | Apostrophes break single-quoted literals. |
 | E6: Double-quoted apostrophe | `1 node(s): Stories by O'Brien` | Double quotes solve this case. |
 | E7: `dc:creator != "Brian O'Nolan"` | 3 titles | At least one creator differs. |
 | E7: `not(dc:creator = "Brian O'Nolan")` | 2 titles | No creator matches. |
@@ -43,6 +46,23 @@ Tested using `examples/xpath/sample-library.xml`.
 | E8: `(//lib:book[year < 2000])[1]` | `b2` | Parentheses change predicate context. |
 | E9: `[lib:cites]` | `b1`, `b3` | Tests citation element existence. |
 | E9: `[lib:cites/@ref]` | `b1`, `b3` | Tests reference attribute existence. |
+
+### Additional E9 demonstration
+
+The original library data does not demonstrate a difference because every citation has a `ref` attribute. A minimal XML example makes the distinction clear:
+
+```xml
+<a>
+  <c/>
+</a>
+```
+
+| XPath | Result |
+|---|---|
+| `a[c]` | True |
+| `a[c/@r]` | False |
+
+The first expression checks whether child element `c` exists. The second checks whether that child has attribute `r`.
 
 ### XPath 1.0 equivalents for E5
 
@@ -61,6 +81,7 @@ Tested using `examples/xpath/sample-library.xml`.
 - `!=` and `not(=)` have different existential behavior.
 - Predicate order changes results.
 - Element existence and attribute existence are different tests.
+- `//plate[1]` and `(//plate)[1]` have different positional contexts.
 
 ## XPath 1.0 vs 2.0 vs .NET
 

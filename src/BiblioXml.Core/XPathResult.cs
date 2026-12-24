@@ -9,12 +9,12 @@ public enum XPathResultKind
     Boolean
 }
 
-public record XPathItem(
+public record XPathNodeSummary(
     string NodeType,
     string Name,
     string Value);
 
 public record XPathResult(
     XPathResultKind Kind,
-    IReadOnlyList<XPathItem> Nodes,
+    IReadOnlyList<XPathNodeSummary> Nodes,
     string? Scalar);

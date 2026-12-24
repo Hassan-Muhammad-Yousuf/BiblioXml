@@ -160,4 +160,22 @@ public class XPathEvaluatorTests
         Assert.Equal(XPathResultKind.Number, result.Kind);
         Assert.Equal("1945.8", result.Scalar);
     }
+
+    [Fact]
+    public void Evaluate_DistinguishesElementExistenceFromAttributeExistence()
+    {
+        const string xml = """
+            <a>
+                <c/>
+            </a>
+            """;
+
+        var evaluator = new XPathEvaluator();
+
+        var elementExists = evaluator.Evaluate(xml, "boolean(/a[c])");
+        var attributeExists = evaluator.Evaluate(xml, "boolean(/a[c/@r])");
+
+        Assert.Equal("true", elementExists.Scalar);
+        Assert.Equal("false", attributeExists.Scalar);
+    }
 }

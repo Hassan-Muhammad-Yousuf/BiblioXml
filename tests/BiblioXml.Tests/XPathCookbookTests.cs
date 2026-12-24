@@ -27,19 +27,19 @@ public class XPathCookbookTests
     }
 
     [Theory]
-    [InlineData("//lib:book/dc:title | //lib:article/dc:title | //lib:thesis/dc:title",
+    [InlineData("//dc:title",
         "Clean Code | Post Corona | Hyperfocus | Pride & Prejudice | A Relational Model of Data for Large Shared Data Banks | A Symbolic Analysis of Relay and Switching Circuits")]
     [InlineData("//lib:thesis/dc:creator", "Claude E. Shannon")]
     [InlineData("//@id", "b1 | b2 | b3 | b4 | a1 | t1")]
     [InlineData("count(//lib:cites)", "2")]
-    [InlineData("(//lib:book | //lib:article | //lib:thesis)[3]/dc:title", "Hyperfocus")]
+    [InlineData("/lib:library/*[3]/dc:title", "Hyperfocus")]
     [InlineData("(//lib:book | //lib:article | //lib:thesis)[last()]/dc:title",
         "A Symbolic Analysis of Relay and Switching Circuits")]
     [InlineData("//lib:book[lib:year > 2000]/dc:title",
         "Clean Code | Post Corona | Hyperfocus")]
     [InlineData("//lib:book[not(lib:cites)]/dc:title | //lib:article[not(lib:cites)]/dc:title | //lib:thesis[not(lib:cites)]/dc:title",
         "Hyperfocus | Pride & Prejudice | A Relational Model of Data for Large Shared Data Banks | A Symbolic Analysis of Relay and Switching Circuits")]
-    [InlineData("//*[@id = //lib:cites[@ref='b1']/../@id]/@id", "")]
+    [InlineData("//lib:cites[@ref='a1']/../@id", "b1")]
     [InlineData("//lib:article/lib:doi", "10.1145/362384.362685")]
     [InlineData("//lib:thesis[lib:degree='master']/dc:title",
         "A Symbolic Analysis of Relay and Switching Circuits")]
@@ -76,5 +76,17 @@ public class XPathCookbookTests
             Run(
                 "//lib:book[count(dc:creator) > 1]/dc:title",
                 Sample));
+    }
+
+    [Fact]
+    public void Cookbook_AncestorAxis_ReturnsPublicationAndLibrary()
+    {
+        var result = new XPathEvaluator().Evaluate(
+            Library,
+            "//lib:year[.='1937']/ancestor::*");
+
+        Assert.Equal(
+            new[] { "library", "thesis" },
+            result.Nodes.Select(node => node.Name));
     }
 }

@@ -36,19 +36,19 @@ public class XPathEvaluator
             double number =>
                 new XPathResult(
                     XPathResultKind.Number,
-                    Array.Empty<XPathItem>(),
+                    Array.Empty<XPathNodeSummary>(),
                     number.ToString(CultureInfo.InvariantCulture)),
 
             string text =>
                 new XPathResult(
                     XPathResultKind.String,
-                    Array.Empty<XPathItem>(),
+                    Array.Empty<XPathNodeSummary>(),
                     text),
 
             bool boolean =>
                 new XPathResult(
                     XPathResultKind.Boolean,
-                    Array.Empty<XPathItem>(),
+                    Array.Empty<XPathNodeSummary>(),
                     boolean ? "true" : "false"),
 
             _ => throw new InvalidOperationException(
@@ -56,14 +56,14 @@ public class XPathEvaluator
         };
     }
 
-    private static List<XPathItem> Describe(XPathNodeIterator nodes)
+    private static List<XPathNodeSummary> Describe(XPathNodeIterator nodes)
     {
-        var items = new List<XPathItem>();
+        var items = new List<XPathNodeSummary>();
 
         foreach (XPathNavigator node in nodes)
         {
             items.Add(
-                new XPathItem(
+                new XPathNodeSummary(
                     node.NodeType.ToString(),
                     node.Name,
                     CollapseWhitespace(node.Value)));

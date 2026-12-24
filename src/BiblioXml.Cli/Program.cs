@@ -140,7 +140,7 @@ switch (command)
                         ? "0 node(s)."
                         : $"{xpathResult.Nodes.Count} node(s):");
 
-                foreach (BiblioXml.Core.XPathItem node in xpathResult.Nodes)
+                foreach (XPathNodeSummary node in xpathResult.Nodes)
                 {
                     string value = node.Value;
 
@@ -176,7 +176,7 @@ switch (command)
         }
     }
 
-        case "find":
+    case "find":
     {
         Dictionary<string, List<string>> options;
 
@@ -206,23 +206,30 @@ switch (command)
         string? yearFromText = GetSingle(options, "year-from");
         string? yearToText = GetSingle(options, "year-to");
 
-        if ((yearFromText is not null
-                && !int.TryParse(yearFromText, out int _))
-            || (yearToText is not null
-                && !int.TryParse(yearToText, out int _)))
+        int? yearFrom = null;
+        int? yearTo = null;
+
+        if (yearFromText is not null)
         {
-            Console.WriteLine("Invalid year. Expected an integer.");
-            return 1;
+            if (!int.TryParse(yearFromText, out int parsedYearFrom))
+            {
+                Console.WriteLine("Invalid year. Expected an integer.");
+                return 1;
+            }
+
+            yearFrom = parsedYearFrom;
         }
 
-        int? yearFrom = yearFromText is not null
-            ? int.Parse(yearFromText)
-            : null;
+        if (yearToText is not null)
+        {
+            if (!int.TryParse(yearToText, out int parsedYearTo))
+            {
+                Console.WriteLine("Invalid year. Expected an integer.");
+                return 1;
+            }
 
-        int? yearTo = yearToText is not null
-            ? int.Parse(yearToText)
-            : null;
-
+            yearTo = parsedYearTo;
+        }
         var filter = new PublicationFilter(
             Type: GetSingle(options, "type"),
             Author: GetSingle(options, "author"),
@@ -265,7 +272,7 @@ switch (command)
         }
     }
 
-        case "stats":
+    case "stats":
     {
         var handler = new StatisticsHandler();
         var parser = new SaxStyleParser();
