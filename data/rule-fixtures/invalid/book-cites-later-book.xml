@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library xmlns="urn:biblioxml:library:1.0"
+        xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <book id="rule-book-2000">
+        <dc:title>Earlier Publication</dc:title>
+        <dc:creator>Alice Smith</dc:creator>
+        <year>2000</year>
+        <isbn>9780306406157</isbn>
+        <cites ref="rule-book-2010"/>
+    </book>
+
+    <book id="rule-book-2010">
+        <dc:title>Later Publication</dc:title>
+        <dc:creator>Bob Jones</dc:creator>
+        <year>2010</year>
+        <isbn>9780679785897</isbn>
+    </book>
+</library>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library xmlns="urn:biblioxml:library:1.0"
+        xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <article id="rule-article">
+        <dc:title>Earlier Research Article</dc:title>
+        <dc:creator>Alice Smith</dc:creator>
+        <year>2005</year>
+        <journal>XML Research Journal</journal>
+        <cites ref="rule-thesis"/>
+    </article>
+
+    <thesis id="rule-thesis">
+        <dc:title>Later Doctoral Research</dc:title>
+        <dc:creator>Bob Jones</dc:creator>
+        <year>2015</year>
+        <university>Example University</university>
+        <degree>doctorate</degree>
+    </thesis>
+</library>
