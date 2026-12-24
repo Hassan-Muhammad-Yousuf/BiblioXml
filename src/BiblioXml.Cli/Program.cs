@@ -176,6 +176,94 @@ switch (command)
         }
     }
 
+        case "find":
+    {
+        Dictionary<string, List<string>> options;
+
+        try
+        {
+            options = ParseOptions(args, 2);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine(ex.Message);
+            return 1;
+        }
+
+        string[] allowedOptions =
+        {
+            "type", "author", "title",
+            "year-from", "year-to", "cites"
+        };
+
+        if (options.Keys.Any(key => !allowedOptions.Contains(key))
+            || options.Values.Any(values => values.Count != 1))
+        {
+            PrintUsage();
+            return 1;
+        }
+
+        string? yearFromText = GetSingle(options, "year-from");
+        string? yearToText = GetSingle(options, "year-to");
+
+        if ((yearFromText is not null
+                && !int.TryParse(yearFromText, out int _))
+            || (yearToText is not null
+                && !int.TryParse(yearToText, out int _)))
+        {
+            Console.WriteLine("Invalid year. Expected an integer.");
+            return 1;
+        }
+
+        int? yearFrom = yearFromText is not null
+            ? int.Parse(yearFromText)
+            : null;
+
+        int? yearTo = yearToText is not null
+            ? int.Parse(yearToText)
+            : null;
+
+        var filter = new PublicationFilter(
+            Type: GetSingle(options, "type"),
+            Author: GetSingle(options, "author"),
+            Title: GetSingle(options, "title"),
+            YearFrom: yearFrom,
+            YearTo: yearTo,
+            Cites: GetSingle(options, "cites"));
+
+        try
+        {
+            string expression =
+                PublicationFinder.BuildExpression(filter);
+
+            Console.WriteLine($"XPath: {expression}");
+
+            var publications =
+                new PublicationFinder().Find(xml, filter);
+
+            if (publications.Count == 0)
+            {
+                Console.WriteLine("No publications found.");
+                return 0;
+            }
+
+            foreach (PublicationSummary publication in publications)
+            {
+                string year = publication.Year?.ToString() ?? "N/A";
+
+                Console.WriteLine(
+                    $"{publication.Id}  {publication.Type}  " +
+                    $"{year}  {publication.Title}");
+            }
+
+            return 0;
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine($"Invalid filter: {ex.Message}");
+            return 1;
+        }
+    }
 
         case "stats":
     {
@@ -442,7 +530,7 @@ static void PrintUsage()
 {
     Console.WriteLine("Usage:");
     Console.WriteLine(
-    "  BiblioXml <check|namespaces|titles|stats|check-rules|validate-dtd> <file-path>");
+        "  BiblioXml <check|namespaces|titles|stats|check-rules|validate-dtd> <file-path>");
     Console.WriteLine(
         "  BiblioXml validate-xsd <document> <schema> [<schema> ...]");
     Console.WriteLine(
@@ -452,7 +540,11 @@ static void PrintUsage()
     Console.WriteLine("  BiblioXml generate <book-count> <output-file>");
     Console.WriteLine("  BiblioXml benchmark <file-path>");
     Console.WriteLine(
-    "  BiblioXml search <file> <xpath-expression> [--ns <prefix=uri> ...]");
+        "  BiblioXml search <file> <xpath-expression> [--ns <prefix=uri> ...]");
+    Console.WriteLine(
+        "  BiblioXml find <file> [--type <type>] [--author <name>] " +
+        "[--title <title>] [--year-from <year>] [--year-to <year>] " +
+        "[--cites <id>]");
 }
 
 static int RunTool(string[] args)
