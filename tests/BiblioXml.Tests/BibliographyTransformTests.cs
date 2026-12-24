@@ -224,4 +224,15 @@ public class BibliographyTransformTests
             "Sorted by title",
             Query(html, "normalize-space(//p[@class='sorting'])"));
     }
+
+    [Fact]
+    public void CommittedIndexHtml_MatchesFreshRender()
+    {
+        string fresh = Render(TestFiles.Read("data/library.xml"));
+        string committed = TestFiles.Read("docs/index.html");
+
+        Assert.Equal(
+            committed.Replace("\r\n", "\n").TrimEnd(),
+            fresh.Replace("\r\n", "\n").TrimEnd());
     }
+}

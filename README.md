@@ -1,6 +1,6 @@
 # BiblioXml
 
-BiblioXml is a .NET 10 application for checking XML well-formedness, inspecting XML namespaces, extracting Dublin Core metadata, validating XML documents against DTDs and XML Schemas (XSD), and querying publication data using XPath.
+BiblioXml is a .NET 10 application for checking XML well-formedness, inspecting XML namespaces, extracting Dublin Core metadata, validating XML documents against DTDs and XML Schemas (XSD), querying publication data using XPath, and transforming XML into HTML using XSLT.
 
 The solution contains a reusable Core library, a command-line interface (CLI), and automated tests.
 
@@ -20,9 +20,14 @@ BiblioXml/
 │   └── library.xsd
 ├── examples/
 │   ├── xsi-type/
+│   ├── xslt/
 │   └── xpath/
 │       └── sample-library.xml
+├── xslt/
+│   └── bibliography.xsl
 ├── docs/
+│   ├── index.html
+│   ├── bibliography.css
 │   ├── sax-vs-dom.md
 │   ├── xsd-notes.md
 │   ├── xpath-notes.md
@@ -50,7 +55,10 @@ BiblioXml/
 - Benchmarks SAX-style processing against DOM.
 - Evaluates XPath expressions using .NET.
 - Searches publications using XPath filters.
-- Includes automated tests and valid and invalid XML fixtures.
+- Transforms XML documents using XSLT 1.0.
+- Supports XSLT parameters and file output.
+- Generates an HTML bibliography with publication details and citation links.
+- Includes XSLT examples, security tests, and automated tests.
 
 ## XML Namespaces
 
@@ -128,6 +136,7 @@ Uses `XmlDocument` to load and modify a complete XML document.
 | `check-rules` | DOM |
 | `search` | XPath |
 | `find` | XPath |
+| `transform` | XSLT |
 
 ### SAX vs DOM Benchmark
 
@@ -239,6 +248,77 @@ The command builds XPath expressions safely and returns publication IDs, types, 
 - `docs/xpath-notes.md` contains XPath experiments, results, and lessons.
 - `docs/xpath-cookbook.md` contains 22 practical XPath queries and examples.
 
+## XSLT Transformation
+
+BiblioXml supports XSLT 1.0 transformations using .NET's `XslCompiledTransform`.
+
+The `XsltTransformer` class provides:
+
+- XML-to-HTML transformation.
+- XSLT parameters.
+- UTF-8 output without a byte-order mark.
+- Secure stylesheet loading with external document access and script execution disabled.
+
+### Transform Command
+
+Syntax:
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- transform <xml-file> <stylesheet-file> [--param name=value ...] [--out <file>]
+```
+
+Transform an XML document:
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- transform data/library.xml xslt/bibliography.xsl
+```
+
+Pass an XSLT parameter:
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- transform data/library.xml xslt/bibliography.xsl --param sortBy=year
+```
+
+Set a custom page title:
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- transform data/library.xml xslt/bibliography.xsl --param pageTitle="My Research Library"
+```
+
+Write the result to a file:
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- transform data/library.xml xslt/bibliography.xsl --out docs/index.html
+```
+
+### HTML Bibliography
+
+The stylesheet `xslt/bibliography.xsl` generates an HTML bibliography containing:
+
+- Publication counts by type.
+- Books, articles, and theses.
+- Publication titles, creators, and years.
+- ISBN and journal information.
+- DOI links.
+- Internal citation links to other publications.
+- Sorting by title or publication year.
+
+The generated page is stored in `docs/index.html` and styled by `docs/bibliography.css`.
+
+Regenerate the committed HTML page with:
+
+```bash
+dotnet run --project src/BiblioXml.Cli -- transform data/library.xml xslt/bibliography.xsl --out docs/index.html
+```
+
+The freshness test verifies that the committed HTML matches a fresh transformation of `data/library.xml`.
+
+### XSLT Examples and Documentation
+
+- `examples/xslt/` contains XML inputs and example stylesheets.
+- `docs/xslt-notes.md` documents the XSLT experiments and their results.
+- `xslt/bibliography.xsl` generates the HTML bibliography.
+
 ## CLI Usage
 
 Run commands from the solution root directory.
@@ -337,7 +417,7 @@ Run tests:
 dotnet test
 ```
 
-The test suite covers XML parsing, namespaces, DTD, XSD, XPath, SAX-style processing, DOM editing, business rules, and XML generation.
+The test suite covers XML parsing, namespaces, DTD, XSD, XPath, SAX-style processing, DOM editing, business rules, XML generation, XSLT transformations, and XSLT security.
 
 ## Technologies
 
@@ -346,6 +426,8 @@ The test suite covers XML parsing, namespaces, DTD, XSD, XPath, SAX-style proces
 - System.Xml
 - System.Xml.Schema
 - XPath 1.0
+- XSLT 1.0
+- XslCompiledTransform
 - XmlReader and XmlWriter
 - XmlDocument (DOM)
 - xUnit
@@ -353,6 +435,7 @@ The test suite covers XML parsing, namespaces, DTD, XSD, XPath, SAX-style proces
 ## Known Limitations
 
 - XPath evaluation uses XPath 1.0, not XPath 2.0.
+- XSLT transformations use XSLT 1.0.
 - DTD validation is not namespace-aware.
 - The DTD supports only the original book-only model.
 - XSD validation supports XSD 1.0.
@@ -376,3 +459,5 @@ The test suite covers XML parsing, namespaces, DTD, XSD, XPath, SAX-style proces
 **Phase 6 — XML Processing:** SAX-style parsing, DOM editing, statistics, business rules, generation, and benchmarking.
 
 **Phase 7 — XPath:** XPath evaluation, CLI search, publication filtering, XPath cookbook, and XPath experiments.
+
+**Phase 8 — XSLT:** XML-to-HTML transformation, XSLT parameters, security tests, bibliography generation, CSS styling, and committed HTML output.

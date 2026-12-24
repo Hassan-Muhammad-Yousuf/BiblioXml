@@ -38,6 +38,9 @@
     <None Include="..\..\xslt\*.xsl"
           LinkBase="xslt"
           CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\index.html"
+      LinkBase="docs"
+      CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
