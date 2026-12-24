@@ -9,6 +9,12 @@ if (args.Length < 2)
 }
 
 string command = args[0];
+
+if (command is "generate" or "benchmark")
+{
+    return RunTool(args);
+}
+
 string path = args[1];
 
 if (command == "validate-xsd" && args.Length < 3)
@@ -323,6 +329,103 @@ static void PrintUsage()
         "  BiblioXml add-book <file> --id <id> --title <title> " +
         "--author <name> [--author <name> ...] --year <year> " +
         "--isbn <isbn> [--language <language>] [--schemas <directory>]");
+    Console.WriteLine("  BiblioXml generate <book-count> <output-file>");
+    Console.WriteLine("  BiblioXml benchmark <file-path>");
+}
+
+static int RunTool(string[] args)
+{
+    if (args[0] == "generate")
+    {
+        if (args.Length != 3 ||
+            !int.TryParse(args[1], out int count) ||
+            count < 1)
+        {
+            Console.WriteLine(
+                "Usage: BiblioXml generate <book-count> <output-file>");
+            return 1;
+        }
+
+        using var output = File.Create(args[2]);
+
+        new LibraryGenerator().Write(output, count);
+
+        Console.WriteLine($"Wrote {count} books to {args[2]}.");
+        return 0;
+    }
+
+    if (args.Length != 2)
+    {
+        Console.WriteLine("Usage: BiblioXml benchmark <file-path>");
+        return 1;
+    }
+
+    return RunBenchmark(args[1]);
+}
+
+static int RunBenchmark(string path)
+{
+    if (!File.Exists(path))
+    {
+        Console.WriteLine($"File not found: {path}");
+        return 1;
+    }
+
+    double fileMb =
+        new FileInfo(path).Length / 1024.0 / 1024.0;
+
+    Console.WriteLine($"File size: {fileMb:F1} MB");
+
+    long saxBytes = MeasureRetainedBytes(() =>
+    {
+        var handler = new StatisticsHandler();
+
+        using var reader = File.OpenText(path);
+
+        new SaxStyleParser().Parse(reader, handler);
+
+        return handler.Result;
+    }, out long saxMs);
+
+    long domBytes = MeasureRetainedBytes(() =>
+    {
+        var document = new System.Xml.XmlDocument();
+        document.Load(path);
+        return document;
+    }, out long domMs);
+
+    Console.WriteLine(
+        $"SAX-style: {saxMs} ms, memory kept afterwards " +
+        $"{saxBytes / 1024.0 / 1024.0:F2} MB");
+
+    Console.WriteLine(
+        $"DOM      : {domMs} ms, memory kept afterwards " +
+        $"{domBytes / 1024.0 / 1024.0:F2} MB");
+
+    return 0;
+}
+
+static long MeasureRetainedBytes(
+    Func<object> work,
+    out long elapsedMs)
+{
+    GC.Collect();
+
+    long before = GC.GetTotalMemory(forceFullCollection: true);
+
+    var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+    object result = work();
+
+    stopwatch.Stop();
+
+    elapsedMs = stopwatch.ElapsedMilliseconds;
+
+    long after = GC.GetTotalMemory(forceFullCollection: true);
+
+    GC.KeepAlive(result);
+
+    return after - before;
 }
 
 
