@@ -31,6 +31,16 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\BiblioXml.Core\BiblioXml.Core.csproj" />
+    <ProjectReference Include="..\..\src\BiblioXml.Cli\BiblioXml.Cli.csproj" />
+    <None Include="..\..\examples\**\*.xsl"
+      LinkBase="examples"
+      CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\xslt\*.xsl"
+          LinkBase="xslt"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\index.html"
+      LinkBase="docs"
+      CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

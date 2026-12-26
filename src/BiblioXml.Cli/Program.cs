@@ -2,6 +2,8 @@
 using System.Xml.Schema;
 using BiblioXml.Core;
 using System.Xml.XPath;
+using System.Text;
+using System.Xml.Xsl;
 
 if (args.Length < 2)
 {
@@ -25,6 +27,12 @@ if (command == "validate-xsd" && args.Length < 3)
 }
 
 if (command == "search" && args.Length < 3)
+{
+    PrintUsage();
+    return 1;
+}
+
+if (command == "transform" && args.Length < 3)
 {
     PrintUsage();
     return 1;
@@ -269,6 +277,89 @@ switch (command)
         {
             Console.WriteLine($"Invalid filter: {ex.Message}");
             return 1;
+        }
+    }
+
+    case "transform":
+    {
+        Dictionary<string, List<string>> options;
+
+        try
+        {
+            options = ParseOptions(args, 3);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine(ex.Message);
+            return 1;
+        }
+
+        string[] allowedOptions = { "param", "out" };
+
+        if (options.Keys.Any(key => !allowedOptions.Contains(key))
+            || (options.TryGetValue("out", out var outputValues)
+                && outputValues.Count != 1))
+        {
+            PrintUsage();
+            return 1;
+        }
+
+        string stylesheetPath = args[2];
+
+        if (!File.Exists(stylesheetPath))
+        {
+            Console.WriteLine($"Stylesheet not found: {stylesheetPath}");
+            return 1;
+        }
+
+        var parameters = new Dictionary<string, string>();
+
+        if (options.TryGetValue("param", out var parameterValues))
+        {
+            foreach (string value in parameterValues)
+            {
+                string[] parts = value.Split('=', 2);
+
+                if (parts.Length != 2 || string.IsNullOrWhiteSpace(parts[0]))
+                {
+                    Console.WriteLine(
+                        $"Invalid parameter: {value}. Expected name=value.");
+                    return 1;
+                }
+
+                parameters[parts[0]] = parts[1];
+            }
+        }
+
+        try
+        {
+            string stylesheet = File.ReadAllText(stylesheetPath);
+
+            string transformed = new XsltTransformer().Transform(
+                xml,
+                stylesheet,
+                parameters);
+
+            if (options.TryGetValue("out", out outputValues))
+            {
+                File.WriteAllText(
+                    outputValues[0],
+                    transformed,
+                    new UTF8Encoding(false));
+
+                Console.WriteLine($"Wrote {outputValues[0]}.");
+            }
+            else
+            {
+                Console.WriteLine(transformed);
+            }
+
+            return 0;
+        }
+        catch (XsltException ex)
+        {
+            Console.WriteLine($"XSLT problem: {ex.Message}");
+            return 2;
         }
     }
 
@@ -552,6 +643,9 @@ static void PrintUsage()
         "  BiblioXml find <file> [--type <type>] [--author <name>] " +
         "[--title <title>] [--year-from <year>] [--year-to <year>] " +
         "[--cites <id>]");
+    Console.WriteLine(
+    "  BiblioXml transform <xml-file> <stylesheet-file> " +
+    "[--param name=value ...] [--out <file>]");
 }
 
 static int RunTool(string[] args)

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zoo>
+  <krankenstation>
+    <tier name="Blacky">Pferd</tier>
+    <tier name="Zewa">Katze</tier>
+  </krankenstation>
+  <tier name="Knut">Eisbär</tier>
+  <tier name="Lisa">Eisbär</tier>
+  <tier name="BigKing">Löwe</tier>
+</zoo>

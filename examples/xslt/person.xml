@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Person>
+  <Vorname>Peter</Vorname>
+  <Nachname>Pater</Nachname>
+  <Tel>123</Tel>
+  <Fax>888</Fax>
+  <PW>pass123</PW>
+  <M>p@ter.com</M>
+  <PLZ>09111</PLZ>
+  <Strasse>Ahorn Weg 3</Strasse>
+  <Ort>Chemnitz</Ort>
+</Person>
