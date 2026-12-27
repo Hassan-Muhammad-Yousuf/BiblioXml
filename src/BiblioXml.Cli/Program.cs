@@ -5,6 +5,7 @@ using System.Xml.XPath;
 using System.Text;
 using System.Xml.Xsl;
 using VDS.RDF;
+using VDS.RDF.Query;
 
 if (args.Length < 2)
 {
@@ -39,6 +40,12 @@ if (command == "transform" && args.Length < 3)
     return 1;
 }
 
+if (command == "sparql" && args.Length != 3)
+{
+    PrintUsage();
+    return 1;
+}
+
 if (!File.Exists(path))
 {
     Console.WriteLine($"File not found: {path}");
@@ -55,6 +62,66 @@ if (!result.IsWellFormed)
 {
     PrintXmlError(result);
     return 1;
+}
+
+if (command == "sparql")
+{
+    string queryPath = args[2];
+
+    if (!File.Exists(queryPath))
+    {
+        Console.WriteLine($"Query file not found: {queryPath}");
+        return 1;
+    }
+
+    RdfConverter converter = new();
+    Graph graph = converter.Convert(path);
+
+    string queryText = File.ReadAllText(queryPath);
+
+    SparqlQueryService service = new();
+
+    object queryResult = service.Execute(graph, queryText);
+
+    if (queryResult is SparqlResultSet results &&
+    results.ResultsType == SparqlResultsType.Boolean)
+    {
+        // ASK query
+        Console.WriteLine(results.Result ? "true" : "false");
+    }
+    else if (queryResult is SparqlResultSet selectResults)
+    {
+        // SELECT query
+        foreach (string variable in selectResults.Variables)
+        {
+            Console.Write($"{variable,-60} | ");
+        }
+
+    Console.WriteLine();
+
+    foreach (var row in selectResults)
+    {
+        foreach (string variable in selectResults.Variables)
+        {
+            INode node = row[variable];
+
+            string value = node is ILiteralNode literal
+                ? literal.Value
+                : node.ToString();
+
+            Console.Write($"{value,-60} | ");
+        }
+
+        Console.WriteLine();
+    }
+}
+    else if (queryResult is Graph resultGraph)
+    {
+        // CONSTRUCT and DESCRIBE queries
+        Console.WriteLine($"Query returned {resultGraph.Triples.Count} triples.");
+    }
+
+    return 0;
 }
 
 switch (command)

@@ -1,0 +1,8 @@
+PREFIX bib: <https://example.org/biblioxml/>
+
+CONSTRUCT {
+    ?publication bib:hasTitle ?title .
+}
+WHERE {
+    ?publication bib:title ?title .
+}

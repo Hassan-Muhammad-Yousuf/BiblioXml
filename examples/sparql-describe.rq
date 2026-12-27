@@ -1,0 +1,3 @@
+PREFIX bib: <https://example.org/biblioxml/>
+
+DESCRIBE bib:b1
