@@ -300,4 +300,52 @@ public class SparqlQueryServiceTests
             "Advanced SPARQL",
             ((ILiteralNode)titleTriple.Object).Value);
     }
+
+    [Fact]
+    public async Task RemoteQuery_Get_ReturnsResults()
+    {
+        using HttpClient httpClient = new();
+
+        RemoteSparqlQueryService service = new(
+            httpClient,
+            new Uri("https://dbpedia.org/sparql"),
+            VDS.RDF.HttpMode.Get);
+
+        string query = """
+            SELECT ?person
+            WHERE {
+                ?person a <http://dbpedia.org/ontology/Book> .
+            }
+            LIMIT 5
+            """;
+
+        SparqlResultSet results =
+            await service.QueryAsync(query);
+
+        Assert.NotEmpty(results);
+    }
+
+    [Fact]
+    public async Task RemoteQuery_Post_ReturnsResults()
+    {
+        using HttpClient httpClient = new();
+
+        RemoteSparqlQueryService service = new(
+            httpClient,
+            new Uri("https://dbpedia.org/sparql"),
+            VDS.RDF.HttpMode.Post);
+
+        string query = """
+            SELECT ?person
+            WHERE {
+                ?person a <http://dbpedia.org/ontology/Book> .
+            }
+            LIMIT 5
+            """;
+
+        SparqlResultSet results =
+            await service.QueryAsync(query);
+
+        Assert.NotEmpty(results);
+    }
 }
