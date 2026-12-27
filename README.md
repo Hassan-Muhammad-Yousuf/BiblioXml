@@ -10,6 +10,9 @@ A .NET 10 command-line application for managing and processing XML bibliographie
 - XPath queries and business-rule checks
 - XSLT transformations
 - HTML bibliography generation
+- RDF graph generation from XML
+- RDFS classes, subclasses, and property definitions
+- RDF serialization using Turtle and RDF/XML
 
 ## Requirements
 
@@ -39,6 +42,12 @@ dotnet run --project src/BiblioXml.Cli -- check-rules data/library.xml
 
 # Transform XML using XSLT
 dotnet run --project src/BiblioXml.Cli -- transform data/library.xml xslt/bibliography.xsl --out docs/index.html
+
+# Convert XML to RDF (Turtle)
+dotnet run --project src/BiblioXml.Cli -- rdf data/library.xml --format turtle --out output/library.ttl
+
+# Convert XML to RDF (RDF/XML)
+dotnet run --project src/BiblioXml.Cli -- rdf data/library.xml --format rdfxml --out output/library.rdf
 ```
 
 ## XML-to-HTML Pipeline
@@ -83,6 +92,7 @@ BiblioXml/
 ## Documentation
 
 - [XSLT Lab Notes](docs/xslt-notes.md)
+- [RDF/RDFS Notes](rdf-rdfs-notes.md)
 - [Generated Bibliography](docs/index.html)
 - [Bibliography Stylesheet](xslt/bibliography.xsl)
 
