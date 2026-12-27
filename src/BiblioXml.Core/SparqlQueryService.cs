@@ -2,6 +2,7 @@ using VDS.RDF;
 using VDS.RDF.Query;
 using VDS.RDF.Query.Datasets;
 using VDS.RDF.Parsing;
+using VDS.RDF.Update;
 
 namespace BiblioXml.Core;
 
@@ -52,4 +53,22 @@ public class SparqlQueryService
 
         return processor.ProcessQuery(query);
     }
+
+    /// <summary>
+    /// Executes SPARQL Update commands against an RDF dataset.
+    /// </summary>
+    public void Update(InMemoryDataset dataset, string updateText)
+    {
+        ArgumentNullException.ThrowIfNull(dataset);
+        ArgumentException.ThrowIfNullOrWhiteSpace(updateText);
+
+        SparqlUpdateParser parser = new();
+        SparqlUpdateCommandSet commands =
+            parser.ParseFromString(updateText);
+
+        LeviathanUpdateProcessor processor = new(dataset, null);
+        processor.ProcessCommandSet(commands);
+    }
+
 }
+

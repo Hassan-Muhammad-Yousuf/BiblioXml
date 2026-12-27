@@ -174,4 +174,130 @@ public class SparqlQueryServiceTests
             "Clean Code",
             ((ILiteralNode)results[0]["title"]).Value);
     }
+
+    [Fact]
+    public void Update_InsertData_AddsTriplesToDataset()
+    {
+        Graph graph = CreateTestGraph();
+        InMemoryDataset dataset = new(graph);
+
+        SparqlQueryService service = new();
+
+        string update = """
+            PREFIX bib: <https://example.org/biblioxml/>
+
+            INSERT DATA {
+                bib:b2 bib:title "Learning SPARQL" .
+                bib:b2 bib:creator "Alex Example" .
+            }
+            """;
+
+        service.Update(dataset, update);
+
+        Assert.Equal(4, graph.Triples.Count);
+    }
+
+    [Fact]
+    public void Update_DeleteData_RemovesTriplesFromDataset()
+    {
+        Graph graph = CreateTestGraph();
+        InMemoryDataset dataset = new(graph);
+
+        SparqlQueryService service = new();
+
+        string update = """
+            PREFIX bib: <https://example.org/biblioxml/>
+
+            DELETE DATA {
+                bib:b1 bib:title "Clean Code" .
+            }
+            """;
+
+        service.Update(dataset, update);
+
+        Assert.Single(graph.Triples);
+    }
+
+    [Fact]
+    public void Update_DeleteWhere_RemovesMatchingTriples()
+    {
+        Graph graph = CreateTestGraph();
+        InMemoryDataset dataset = new(graph);
+
+        SparqlQueryService service = new();
+
+        string update = """
+            PREFIX bib: <https://example.org/biblioxml/>
+
+            DELETE WHERE {
+                bib:b1 bib:creator ?creator .
+            }
+            """;
+
+        service.Update(dataset, update);
+
+        Assert.Single(graph.Triples);
+    }
+
+    [Fact]
+    public void Update_InsertWhere_CreatesTriplesFromMatchingData()
+    {
+        Graph graph = CreateTestGraph();
+        InMemoryDataset dataset = new(graph);
+
+        SparqlQueryService service = new();
+
+        string update = """
+            PREFIX bib: <https://example.org/biblioxml/>
+
+            INSERT {
+                ?book bib:displayLabel ?title .
+            }
+            WHERE {
+                ?book bib:title ?title .
+            }
+            """;
+
+        service.Update(dataset, update);
+
+        Assert.Equal(3, graph.Triples.Count);
+    }
+
+    [Fact]
+    public void Update_DeleteInsertWhere_ReplacesMatchingTriple()
+    {
+        Graph graph = CreateTestGraph();
+        InMemoryDataset dataset = new(graph);
+
+        SparqlQueryService service = new();
+
+        string update = """
+            PREFIX bib: <https://example.org/biblioxml/>
+
+            DELETE {
+                ?book bib:title ?oldTitle .
+            }
+            INSERT {
+                ?book bib:title "Advanced SPARQL" .
+            }
+            WHERE {
+                ?book bib:title ?oldTitle .
+            }
+            """;
+
+        service.Update(dataset, update);
+
+        Assert.Equal(2, graph.Triples.Count);
+
+        Triple titleTriple = Assert.Single(
+            graph.Triples,
+            t => t.Predicate.Equals(
+                graph.CreateUriNode(
+                    UriFactory.Create(
+                        "https://example.org/biblioxml/title"))));
+
+        Assert.Equal(
+            "Advanced SPARQL",
+            ((ILiteralNode)titleTriple.Object).Value);
+    }
 }
