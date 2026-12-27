@@ -100,7 +100,7 @@ public class SparqlQueryServiceTests
         object result = service.Execute(graph, query);
 
         Graph constructedGraph = Assert.IsType<Graph>(result);
-
+        Assert.Equal(2, graph.Triples.Count);
         Assert.Single(constructedGraph.Triples);
 
         Assert.Contains(
@@ -165,6 +165,10 @@ public class SparqlQueryServiceTests
             Assert.IsType<SparqlResultSet>(result);
 
         Assert.Single(results);
+
+        Assert.Equal(
+            "https://example.org/graphs/library",
+            results[0]["graph"].ToString());
 
         Assert.Equal(
             "Clean Code",
