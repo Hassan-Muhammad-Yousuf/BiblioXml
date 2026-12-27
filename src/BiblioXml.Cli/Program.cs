@@ -768,6 +768,8 @@ static void PrintUsage()
         "[--param name=value ...] [--out <file>]");
     Console.WriteLine(
         "  BiblioXml rdf <xml-file> --format <turtle|rdfxml> --out <output-file>");
+    Console.WriteLine(
+        "  BiblioXml sparql <xml-file> <query-file>");
 }
 
 
