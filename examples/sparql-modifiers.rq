@@ -1,0 +1,9 @@
+PREFIX bib: <https://example.org/biblioxml/>
+
+SELECT DISTINCT ?creator
+WHERE {
+    ?publication bib:creator ?creator .
+}
+ORDER BY ?creator
+LIMIT 3
+OFFSET 1

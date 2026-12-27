@@ -1,0 +1,5 @@
+PREFIX bib: <https://example.org/biblioxml/>
+
+ASK {
+    ?publication bib:title "Clean Code" .
+}

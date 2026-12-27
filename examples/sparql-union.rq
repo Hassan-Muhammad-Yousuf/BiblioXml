@@ -1,0 +1,16 @@
+PREFIX bib: <https://example.org/biblioxml/>
+
+SELECT ?title ?creator
+WHERE {
+    {
+        ?publication a bib:Book .
+    }
+    UNION
+    {
+        ?publication a bib:Article .
+    }
+
+    ?publication bib:title ?title .
+    ?publication bib:creator ?creator .
+}
+ORDER BY ?title

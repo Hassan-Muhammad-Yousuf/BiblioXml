@@ -1,0 +1,14 @@
+PREFIX bib: <https://example.org/biblioxml/>
+
+SELECT ?creator ?publicationCount
+WHERE {
+    {
+        SELECT ?creator (COUNT(?publication) AS ?publicationCount)
+        WHERE {
+            ?publication bib:creator ?creator .
+        }
+        GROUP BY ?creator
+    }
+    FILTER(?publicationCount >= 1)
+}
+ORDER BY DESC(?publicationCount)

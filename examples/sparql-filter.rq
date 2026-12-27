@@ -1,0 +1,10 @@
+PREFIX bib: <https://example.org/biblioxml/>
+
+SELECT ?title ?year
+WHERE {
+    ?publication bib:title ?title .
+    ?publication bib:year ?year .
+
+    FILTER(?year >= 2000)
+}
+ORDER BY ?year

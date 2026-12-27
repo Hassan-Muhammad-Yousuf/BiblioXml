@@ -1,0 +1,10 @@
+PREFIX bib: <https://example.org/biblioxml/>
+
+SELECT ?title ?creator ?description
+WHERE {
+    ?publication bib:title ?title .
+    ?publication bib:creator ?creator .
+
+    BIND(CONCAT(?title, " — ", ?creator) AS ?description)
+}
+ORDER BY ?title
