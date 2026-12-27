@@ -4,6 +4,7 @@ using BiblioXml.Core;
 using System.Xml.XPath;
 using System.Text;
 using System.Xml.Xsl;
+using VDS.RDF;
 
 if (args.Length < 2)
 {
@@ -434,6 +435,56 @@ switch (command)
     }
 
 
+    case "rdf":
+    {
+        if (args.Length != 6
+            || args[2] != "--format"
+            || args[4] != "--out")
+        {
+            PrintUsage();
+            return 1;
+        }
+
+        string format = args[3];
+        string outputPath = args[5];
+
+        try
+        {
+            var converter = new RdfConverter();
+            Graph graph = converter.Convert(path);
+
+            switch (format.ToLowerInvariant())
+            {
+                case "turtle":
+                    converter.SaveAsTurtle(graph, outputPath);
+                    break;
+
+                case "rdfxml":
+                    converter.SaveAsRdfXml(graph, outputPath);
+                    break;
+
+                default:
+                    Console.WriteLine(
+                        "Unsupported RDF format. Use turtle or rdfxml.");
+                    return 1;
+            }
+
+            Console.WriteLine(
+                $"RDF graph written to {outputPath} ({format}).");
+
+            return 0;
+        }
+        catch (Exception ex) when (
+            ex is InvalidOperationException
+            || ex is IOException
+            || ex is ArgumentException)
+        {
+            Console.WriteLine($"RDF conversion failed: {ex.Message}");
+            return 2;
+        }
+    }
+
+
     case "add-book":
     {
         Dictionary<string, List<string>> options;
@@ -624,6 +675,8 @@ static int PrintReport(
     Console.WriteLine($"{report.Issues.Count} problem(s) found.");
     return 1;
 }
+
+
 static void PrintUsage()
 {
     Console.WriteLine("Usage:");
@@ -644,9 +697,13 @@ static void PrintUsage()
         "[--title <title>] [--year-from <year>] [--year-to <year>] " +
         "[--cites <id>]");
     Console.WriteLine(
-    "  BiblioXml transform <xml-file> <stylesheet-file> " +
-    "[--param name=value ...] [--out <file>]");
+        "  BiblioXml transform <xml-file> <stylesheet-file> " +
+        "[--param name=value ...] [--out <file>]");
+    Console.WriteLine(
+        "  BiblioXml rdf <xml-file> --format <turtle|rdfxml> --out <output-file>");
 }
+
+
 
 static int RunTool(string[] args)
 {
