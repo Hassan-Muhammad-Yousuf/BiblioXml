@@ -150,9 +150,10 @@ public class SparqlQueryServiceTests
         string query = """
             PREFIX bib: <https://example.org/biblioxml/>
 
-            SELECT ?title
+            SELECT ?graph ?title
+            FROM NAMED <https://example.org/graphs/library>
             WHERE {
-                GRAPH <https://example.org/graphs/library> {
+                GRAPH ?graph {
                     ?publication bib:title ?title .
                 }
             }
