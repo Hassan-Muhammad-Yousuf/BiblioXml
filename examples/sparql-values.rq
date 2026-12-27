@@ -1,0 +1,13 @@
+PREFIX bib: <https://example.org/biblioxml/>
+
+SELECT ?title ?creator
+WHERE {
+    ?publication bib:title ?title .
+    ?publication bib:creator ?creator .
+
+    VALUES ?creator {
+        "Robert C. Martin"
+        "Jane Austen"
+    }
+}
+ORDER BY ?title

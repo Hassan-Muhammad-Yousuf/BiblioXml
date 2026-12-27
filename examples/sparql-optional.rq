@@ -1,0 +1,11 @@
+PREFIX bib: <https://example.org/biblioxml/>
+
+SELECT ?title ?doi
+WHERE {
+    ?publication bib:title ?title .
+
+    OPTIONAL {
+        ?publication bib:doi ?doi .
+    }
+}
+ORDER BY ?title

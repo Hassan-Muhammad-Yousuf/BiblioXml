@@ -103,11 +103,20 @@ if (command == "sparql")
     {
         foreach (string variable in selectResults.Variables)
         {
-            INode node = row[variable];
+            string value;
 
-            string value = node is ILiteralNode literal
-                ? literal.Value
-                : node.ToString();
+            if (row.HasValue(variable))
+            {
+                INode node = row[variable];
+
+                value = node is ILiteralNode literal
+                    ? literal.Value
+                    : node.ToString();
+            }
+            else
+            {
+                value = "(unbound)";
+            }
 
             Console.Write($"{value,-60} | ");
         }
