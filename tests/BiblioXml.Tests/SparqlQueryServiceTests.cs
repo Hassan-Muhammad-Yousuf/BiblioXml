@@ -3,7 +3,7 @@ using BiblioXml.Core;
 using VDS.RDF;
 using VDS.RDF.Query;
 using Xunit;
-
+using VDS.RDF.Query.Datasets;
 namespace BiblioXml.Tests;
 
 public class SparqlQueryServiceTests
@@ -127,5 +127,46 @@ public class SparqlQueryServiceTests
         object result = service.Execute(graph, query);
 
         Assert.IsType<Graph>(result);
+    }
+
+    [Fact]
+    public void Execute_DatasetQueriesNamedGraph()
+    {
+        Graph defaultGraph = new();
+
+        Graph namedGraph = new(
+            new Uri("https://example.org/graphs/library"));
+
+        foreach (Triple triple in CreateTestGraph().Triples)
+        {
+            namedGraph.Assert(triple);
+        }
+
+        InMemoryDataset dataset = new(defaultGraph);
+        dataset.AddGraph(namedGraph);
+
+        SparqlQueryService service = new();
+
+        string query = """
+            PREFIX bib: <https://example.org/biblioxml/>
+
+            SELECT ?title
+            WHERE {
+                GRAPH <https://example.org/graphs/library> {
+                    ?publication bib:title ?title .
+                }
+            }
+            """;
+
+        object result = service.Execute(dataset, query);
+
+        SparqlResultSet results =
+            Assert.IsType<SparqlResultSet>(result);
+
+        Assert.Single(results);
+
+        Assert.Equal(
+            "Clean Code",
+            ((ILiteralNode)results[0]["title"]).Value);
     }
 }

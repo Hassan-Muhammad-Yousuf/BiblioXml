@@ -34,4 +34,22 @@ public class SparqlQueryService
 
         return processor.ProcessQuery(query);
     }
+
+        /// <summary>
+    /// Executes a SPARQL query against an RDF dataset,
+    /// including its named graphs.
+    /// </summary>
+    public object Execute(InMemoryDataset dataset, string queryText)
+    {
+        ArgumentNullException.ThrowIfNull(dataset);
+        ArgumentException.ThrowIfNullOrWhiteSpace(queryText);
+
+        SparqlQueryParser parser = new();
+
+        SparqlQuery query = parser.ParseFromString(queryText);
+
+        LeviathanQueryProcessor processor = new(dataset);
+
+        return processor.ProcessQuery(query);
+    }
 }
